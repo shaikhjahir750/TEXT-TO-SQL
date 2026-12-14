@@ -1,2 +1,84 @@
 # TEXT-TO-SQL
-It is an agentic ai based text to sql project with self healing sql retrival form the duckDb database
+
+An agentic Text-to-SQL assistant built with **LangGraph**, **Google Gemini**, **sqlglot**, **DuckDB**, and **pandas**. It classifies user intent, links relevant Star Schema tables, generates read-only DuckDB SQL, validates the query AST before execution, self-heals on syntax or execution errors, and presents results as `pandas` tables with a natural-language summary.
+
+## Features
+
+- **Intent Routing (`router_node`):** Classifies prompts into `data_query`, `schema_help`, or `out_of_scope` before touching the database.
+- **Schema Linking (`schema_linker_node`):** Selects only the tables needed for the question to reduce prompt noise.
+- **SQL Generation & Self-Healing (`sql_gen_node`):** Generates DuckDB `SELECT` queries and retries up to 3 times (`max_retries=3`) using validation/execution error feedback.
+- **AST Security Guard (`sql_guard_node`):** Uses `sqlglot` to block multi-statement queries, non-`SELECT` statements, and mutating/file operations (`INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `CREATE`, `COPY`, `Command`), while enforcing `LIMIT 100` if omitted.
+- **Modular Persistent DuckDB (`SqlAgent/database.py`):** Stores and queries a local `data/ecommerce.duckdb` file in read-only mode.
+- **Clean Output (`pandas` + Text):** Displays SQL query results as formatted `pandas` tables and extracts clean Markdown text from Gemini responses.
+
+## Project Structure
+
+```text
+TEXT-TO-SQL/
+├── SqlAgent/
+│   ├── __init__.py      # Package marker
+│   ├── database.py      # Star Schema catalog, DDL/seed data, and DuckDB helpers
+│   └── agent.py         # LangGraph Text-to-SQL workflow and CLI runner
+├── data/
+│   └── ecommerce.duckdb # Generated locally (gitignored)
+├── .env                 # Local API keys (gitignored)
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
+
+## Database Schema (E-Commerce Star Schema)
+
+- **`fact_orders`**: `order_id`, `customer_id`, `product_id`, `order_date`, `order_status` (`Delivered`, `Shipped`, `Cancelled`, `Returned`), `quantity`, `unit_price`, `discount_amount`, `net_revenue`
+- **`dim_customers`**: `customer_id`, `customer_name`, `segment` (`Consumer`, `Corporate`, `Home Office`), `city`, `state`, `signup_date`
+- **`dim_products`**: `product_id`, `product_name`, `category` (`Electronics`, `Apparel`, `Home & Kitchen`, `Books`), `sub_category`, `unit_cost`
+- **`dim_date`**: `full_date`, `year`, `quarter`, `month_num`, `month_name`, `is_weekend`
+
+## Setup
+
+1. **Create and activate a virtual environment:**
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+2. **Install dependencies:**
+   ```powershell
+   pip install -r requirements.txt
+   ```
+
+3. **Set your API key in `.env`:**
+   ```env
+   GOOGLE_API_KEY=your_gemini_api_key_here
+   ```
+
+4. **Create and preview the local DuckDB database:**
+   ```powershell
+   python SqlAgent/database.py
+   ```
+   This creates `data/ecommerce.duckdb` and prints all four seeded tables using `pandas`. *(Running `agent.py` also creates the database automatically if it does not exist yet.)*
+
+## Usage
+
+### Interactive Mode
+```powershell
+python SqlAgent/agent.py
+```
+Type any question at the `Ask a question:` prompt, or type `exit`, `quit`, or `q` to stop.
+
+### Single CLI Query
+```powershell
+python SqlAgent/agent.py "Which customer segment generated the highest revenue in Q4 2026?"
+```
+
+### Example Queries
+- **Data queries:**
+  - `What is the total net revenue and order count by product category for Delivered orders?`
+  - `List all customers from Maharashtra.`
+  - `What is the total quantity sold for each product?`
+- **Schema help:**
+  - `What tables do you have?`
+- **Rejected / out-of-scope queries:**
+  - `Delete all cancelled orders from fact_orders.`
+  - `Drop the dim_products table.`
+  - `What is the weather in Mumbai today?`
