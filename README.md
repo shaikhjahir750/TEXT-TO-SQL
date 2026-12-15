@@ -1,15 +1,17 @@
 # TEXT-TO-SQL
 
-An agentic Text-to-SQL assistant built with **LangGraph**, **Google Gemini**, **sqlglot**, **DuckDB**, and **pandas**. It classifies user intent, links relevant Star Schema tables, generates read-only DuckDB SQL, validates the query AST before execution, self-heals on syntax or execution errors, and presents results as `pandas` tables with a natural-language summary.
+An agentic Text-to-SQL assistant built with **LangGraph**, **Groq + Google Gemini**, **sqlglot**, **DuckDB**, and **pandas**. It classifies user intent, links relevant Star Schema tables, generates read-only DuckDB SQL, validates the query AST before execution, self-heals on syntax or execution errors, and presents results as `pandas` tables with a natural-language summary.
 
 ## Features
 
+- **Low-Latency LLM Orchestration:** Uses fast Groq inference (`openai/gpt-oss-20b`) as the primary model with automatic fallback to Google Gemini (`gemini-flash-lite-latest`).
 - **Intent Routing (`router_node`):** Classifies prompts into `data_query`, `schema_help`, or `out_of_scope` before touching the database.
-- **Schema Linking (`schema_linker_node`):** Selects only the tables needed for the question to reduce prompt noise.
+- **Fast Schema Linking (`schema_linker_node`):** Links compact Star Schemas (≤ 6 tables) deterministically with zero extra LLM latency, falling back to LLM table selection for larger schemas.
 - **SQL Generation & Self-Healing (`sql_gen_node`):** Generates DuckDB `SELECT` queries and retries up to 3 times (`max_retries=3`) using validation/execution error feedback.
 - **AST Security Guard (`sql_guard_node`):** Uses `sqlglot` to block multi-statement queries, non-`SELECT` statements, and mutating/file operations (`INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `CREATE`, `COPY`, `Command`), while enforcing `LIMIT 100` if omitted.
+- **Sliding-Window Memory + Groq Summary (`update_memory_node`):** Keeps the last 4 turns in a sliding window (`MemorySaver`) to support follow-up questions, and uses Groq (`openai/gpt-oss-20b`) to summarize important details from older evicted turns.
 - **Modular Persistent DuckDB (`SqlAgent/database.py`):** Stores and queries a local `data/ecommerce.duckdb` file in read-only mode.
-- **Clean Output (`pandas` + Text):** Displays SQL query results as formatted `pandas` tables and extracts clean Markdown text from Gemini responses.
+- **Clean Output (`pandas` + Text):** Displays SQL query results as formatted `pandas` tables and extracts clean Markdown text from LLM responses.
 
 ## Project Structure
 
@@ -47,9 +49,10 @@ TEXT-TO-SQL/
    pip install -r requirements.txt
    ```
 
-3. **Set your API key in `.env`:**
+3. **Set your API keys in `.env`:**
    ```env
    GOOGLE_API_KEY=your_gemini_api_key_here
+   GROQ_API_KEY=your_groq_api_key_here
    ```
 
 4. **Create and preview the local DuckDB database:**
@@ -64,7 +67,7 @@ TEXT-TO-SQL/
 ```powershell
 python SqlAgent/agent.py
 ```
-Type any question at the `Ask a question:` prompt, or type `exit`, `quit`, or `q` to stop.
+Type any question (including follow-ups like *"Now show only Electronics"*) at the `Ask a question:` prompt. Available commands: `memory` (inspect sliding window & Groq summary), `clear` / `new` (start a fresh session), and `exit` / `quit` / `q`.
 
 ### Single CLI Query
 ```powershell
