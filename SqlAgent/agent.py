@@ -75,6 +75,7 @@ class AgentState(TypedDict):
     validated_sql: Optional[str]
     query_result: Optional[list[dict[str, Any]]]
     error_message: Optional[str]
+    security_blocked: Optional[bool]
     retry_count: int
     max_retries: int
     final_answer: Optional[str]
@@ -83,24 +84,19 @@ class AgentState(TypedDict):
 
 MEMORY_WINDOW_SIZE = 6
 SMALL_SCHEMA_THRESHOLD = 6
+MAX_RETRIES = 2
 SchemaModelT = TypeVar("SchemaModelT", bound=BaseModel)
 
 
-def _build_llm_clients() -> tuple[Optional[ChatGroq], Optional[ChatGoogleGenerativeAI]]:
-    """Initializes fast Groq (primary) and Gemini (fallback) chat clients."""
-    groq_client = (
-        ChatGroq(
-            model="openai/gpt-oss-20b",
-            temperature=0,
-            timeout=20,
-            max_retries=2,
-        )
-        if os.getenv("GROQ_API_KEY")
-        else None
-    )
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+GROQ_FALLBACK_MODELS = ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
+
+
+def _build_llm_clients() -> tuple[Optional[ChatGoogleGenerativeAI], list[ChatGroq]]:
+    """Initializes Gemini (primary) and Groq (fallback) chat clients."""
     gemini_client = (
         ChatGoogleGenerativeAI(
-            model="gemini-flash-lite-latest",
+            model=GEMINI_MODEL,
             temperature=0,
             timeout=20,
             max_retries=2,
@@ -108,12 +104,26 @@ def _build_llm_clients() -> tuple[Optional[ChatGroq], Optional[ChatGoogleGenerat
         if (os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY"))
         else None
     )
-    return groq_client, gemini_client
+    groq_clients = (
+        [
+            ChatGroq(
+                model=model_name,
+                temperature=0,
+                timeout=20,
+                max_retries=2,
+            )
+            for model_name in GROQ_FALLBACK_MODELS
+        ]
+        if os.getenv("GROQ_API_KEY")
+        else []
+    )
+    return gemini_client, groq_clients
 
 
-groq_llm, gemini_llm = _build_llm_clients()
-llm = groq_llm or gemini_llm or ChatGoogleGenerativeAI(
-    model="gemini-flash-lite-latest",
+gemini_llm, groq_llms = _build_llm_clients()
+groq_llm = groq_llms[0] if groq_llms else None
+llm = gemini_llm or groq_llm or ChatGoogleGenerativeAI(
+    model=GEMINI_MODEL,
     temperature=0,
     timeout=20,
     max_retries=2,
@@ -121,37 +131,51 @@ llm = groq_llm or gemini_llm or ChatGoogleGenerativeAI(
 
 
 def _ordered_llms() -> list[Any]:
-    """Returns configured LLM clients ordered by lowest latency first."""
-    clients = [c for c in (groq_llm, gemini_llm) if c is not None]
+    """Returns configured LLM clients with Gemini primary and Groq fallbacks."""
+    clients: list[Any] = [c for c in (gemini_llm, *groq_llms) if c is not None]
     return clients or [llm]
 
 
-def _invoke_text(prompt: str) -> str:
-    """Invokes the fastest available LLM with automatic fallback, returning plain text."""
+def _client_label(client: Any) -> str:
+    """Returns a readable provider/model label for logs and error messages."""
+    model_name = getattr(client, "model_name", None) or getattr(client, "model", "unknown")
+    return f"{type(client).__name__}({model_name})"
+
+
+def _run_with_fallback(call_fn: Any) -> Any:
+    """Runs an LLM call across ordered clients (Gemini primary -> Groq fallbacks)."""
+    clients = _ordered_llms()
+    errors: list[str] = []
     last_exc: Optional[Exception] = None
-    for client in _ordered_llms():
+
+    for idx, client in enumerate(clients):
         try:
-            response = client.invoke(prompt)
-            return extract_text_content(response.content)
+            result = call_fn(client)
+            if idx > 0:
+                print(f"[LLM Fallback] Answered using {_client_label(client)}")
+            return result
         except Exception as exc:
             last_exc = exc
-    raise RuntimeError(f"All configured LLMs failed: {last_exc}") from last_exc
+            errors.append(f"{_client_label(client)}: {exc}")
+
+    raise RuntimeError("All configured LLMs failed -> " + " | ".join(errors)) from last_exc
+
+
+def _invoke_text(prompt: str) -> str:
+    """Invokes the primary LLM (Gemini) with Groq fallback, returning plain text."""
+    response = _run_with_fallback(lambda client: client.invoke(prompt))
+    return extract_text_content(response.content)
 
 
 def _invoke_structured(schema: Type[SchemaModelT], prompt: str) -> SchemaModelT:
-    """Invokes structured output on the fastest available LLM with fallback."""
-    last_exc: Optional[Exception] = None
-    for client in _ordered_llms():
-        try:
-            structured = (
-                client.with_structured_output(schema, method="json_schema")
-                if isinstance(client, ChatGroq)
-                else client.with_structured_output(schema)
-            )
-            return structured.invoke(prompt)
-        except Exception as exc:
-            last_exc = exc
-    raise RuntimeError(f"All configured LLMs failed: {last_exc}") from last_exc
+    """Invokes structured output on the primary LLM (Gemini) with Groq fallback."""
+    return _run_with_fallback(
+        lambda client: (
+            client.with_structured_output(schema, method="json_schema")
+            if isinstance(client, ChatGroq)
+            else client.with_structured_output(schema)
+        ).invoke(prompt)
+    )
 
 
 def format_memory_context(state: AgentState) -> str:
@@ -198,6 +222,7 @@ def router_node(state: AgentState) -> dict[str, Any]:
         "validated_sql": None,
         "query_result": None,
         "error_message": None,
+        "security_blocked": False,
         "retry_count": 0,
         "final_answer": None,
     }
@@ -324,14 +349,15 @@ def sql_guard_node(state: AgentState) -> dict[str, Any]:
     except sqlglot.errors.ParseError as e:
         return {
             "error_message": f"SQL Syntax Error (sqlglot): {e}",
+            "security_blocked": False,
             "retry_count": retries + 1,
         }
 
-    # Block empty or multi-statement payloads
+    # Block empty or multi-statement payloads (fail fast, do not retry)
     if len(parsed_statements) != 1 or parsed_statements[0] is None:
         return {
             "error_message": "Security Policy Violation: Exactly one SQL statement is allowed.",
-            "retry_count": retries + 1,
+            "security_blocked": True,
         }
 
     ast = parsed_statements[0]
@@ -341,7 +367,7 @@ def sql_guard_node(state: AgentState) -> dict[str, Any]:
     if not isinstance(ast, allowed_roots):
         return {
             "error_message": f"Security Policy Violation: Only SELECT queries are permitted (got {type(ast).__name__}).",
-            "retry_count": retries + 1,
+            "security_blocked": True,
         }
 
     # Deep AST scan for forbidden mutating or file-access expressions
@@ -359,7 +385,7 @@ def sql_guard_node(state: AgentState) -> dict[str, Any]:
         if isinstance(node, forbidden_nodes):
             return {
                 "error_message": f"Security Policy Violation: Forbidden operation '{type(node).__name__}' detected.",
-                "retry_count": retries + 1,
+                "security_blocked": True,
             }
 
     # Enforce a safe row limit if the LLM omitted LIMIT
@@ -370,6 +396,7 @@ def sql_guard_node(state: AgentState) -> dict[str, Any]:
     return {
         "validated_sql": safe_sql,
         "error_message": None,
+        "security_blocked": False,
     }
 
 
@@ -427,6 +454,14 @@ def execute_sql_node(state: AgentState) -> dict[str, Any]:
 
 def synthesize_node(state: AgentState) -> dict[str, Any]:
     """Node 6: Generates the final business takeaway or gracefully reports failure."""
+    if state.get("security_blocked"):
+        return {
+            "final_answer": (
+                "Request blocked by the SQL security policy (read-only SELECT queries only).\n"
+                f"**Reason:** `{state['error_message']}`"
+            )
+        }
+
     if state.get("error_message"):
         return {
             "final_answer": (
@@ -479,8 +514,10 @@ def route_after_classifier(state: AgentState) -> str:
 
 def route_after_guard(state: AgentState) -> str:
     """
-    This is a conditional edge function that is used to determine the next node to be executed based on the state of the current node.  
+    Routes after AST validation: fails fast on security violations, retries syntax errors up to max_retries.
     """
+    if state.get("security_blocked"):
+        return "synthesize_node"
     if state.get("error_message") is None:
         return "execute_sql_node"
     if state["retry_count"] < state["max_retries"]:
@@ -562,7 +599,7 @@ def run_query(app: Any, question: str, thread_id: str = "default") -> dict[str, 
         {
             "question": question,
             "retry_count": 0,
-            "max_retries": 3,
+            "max_retries": MAX_RETRIES,
         },
         config={"configurable": {"thread_id": thread_id}},
     )

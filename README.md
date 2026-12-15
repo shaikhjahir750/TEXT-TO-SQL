@@ -4,11 +4,11 @@ An agentic Text-to-SQL assistant built with **LangGraph**, **Groq + Google Gemin
 
 ## Features
 
-- **Low-Latency LLM Orchestration:** Uses fast Groq inference (`openai/gpt-oss-20b`) as the primary model with automatic fallback to Google Gemini (`gemini-flash-lite-latest`).
+- **LLM Orchestration with Fallback:** Uses Google Gemini (`gemini-3.5-flash-lite`) as the primary model with automatic fallback to Groq (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`).
 - **Intent Routing (`router_node`):** Classifies prompts into `data_query`, `schema_help`, or `out_of_scope` before touching the database.
 - **Fast Schema Linking (`schema_linker_node`):** Links compact Star Schemas (≤ 6 tables) deterministically with zero extra LLM latency, falling back to LLM table selection for larger schemas.
-- **SQL Generation & Self-Healing (`sql_gen_node`):** Generates DuckDB `SELECT` queries and retries up to 3 times (`max_retries=3`) using validation/execution error feedback.
-- **AST Security Guard (`sql_guard_node`):** Uses `sqlglot` to block multi-statement queries, non-`SELECT` statements, and mutating/file operations (`INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `CREATE`, `COPY`, `Command`), while enforcing `LIMIT 100` if omitted.
+- **SQL Generation & Self-Healing (`sql_gen_node`):** Generates DuckDB `SELECT` queries and retries up to 2 times (`max_retries=2`) on SQL syntax or execution errors.
+- **AST Security Guard (`sql_guard_node`):** Uses `sqlglot` to fail fast (without retrying) on multi-statement queries, non-`SELECT` statements, and mutating/file operations (`INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `CREATE`, `COPY`, `Command`), while enforcing `LIMIT 100` if omitted.
 - **Sliding-Window Memory (`update_memory_node`):** Keeps the last 6 turns in a sliding window (`MemorySaver`) to support multi-step follow-up questions with zero extra summarization latency.
 - **Modular Persistent DuckDB (`SqlAgent/database.py`):** Stores and queries a local `data/ecommerce.duckdb` file in read-only mode.
 - **Clean Output (`pandas` + Text):** Displays SQL query results as formatted `pandas` tables and extracts clean Markdown text from LLM responses.
