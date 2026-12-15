@@ -78,11 +78,10 @@ class AgentState(TypedDict):
     retry_count: int
     max_retries: int
     final_answer: Optional[str]
-    chat_summary: Optional[str]
     recent_turns: Optional[list[dict[str, Any]]]
 
 
-MEMORY_WINDOW_SIZE = 4
+MEMORY_WINDOW_SIZE = 6
 SMALL_SCHEMA_THRESHOLD = 6
 SchemaModelT = TypeVar("SchemaModelT", bound=BaseModel)
 
@@ -155,82 +154,25 @@ def _invoke_structured(schema: Type[SchemaModelT], prompt: str) -> SchemaModelT:
     raise RuntimeError(f"All configured LLMs failed: {last_exc}") from last_exc
 
 
-def get_summary_llm() -> ChatGroq:
-    """Returns the Groq LLM used to summarize evicted sliding-window turns."""
-    return groq_llm or ChatGroq(
-        model="openai/gpt-oss-20b",
-        temperature=0,
-        timeout=20,
-        max_retries=2,
-    )
-
-
 def format_memory_context(state: AgentState) -> str:
-    """Formats the Groq chat summary and recent sliding-window turns for prompts."""
-    sections: list[str] = []
-    chat_summary = (state.get("chat_summary") or "").strip()
-    if chat_summary:
-        sections.append(f"Summary of Earlier Conversation:\n{chat_summary}")
-
+    """Formats the recent sliding-window turns for follow-up prompts."""
     recent_turns = state.get("recent_turns") or []
-    if recent_turns:
-        turn_lines: list[str] = []
-        for idx, turn in enumerate(recent_turns, start=1):
-            line = f"Turn {idx} User: {turn['question']}"
-            if turn.get("validated_sql"):
-                line += f"\nTurn {idx} SQL: {turn['validated_sql']}"
-            if turn.get("answer"):
-                answer_snippet = turn["answer"].strip().replace("\n", " ")
-                if len(answer_snippet) > 300:
-                    answer_snippet = answer_snippet[:297] + "..."
-                line += f"\nTurn {idx} Assistant: {answer_snippet}"
-            turn_lines.append(line)
-        sections.append("Recent Conversation Window:\n" + "\n\n".join(turn_lines))
+    if not recent_turns:
+        return ""
 
-    return "\n\n".join(sections)
-
-
-def summarize_evicted_turns(
-    existing_summary: str,
-    evicted_turns: list[dict[str, Any]],
-) -> str:
-    """Uses Groq to merge evicted conversation turns into a concise factual summary."""
-    formatted_evicted: list[str] = []
-    for turn in evicted_turns:
-        entry = f"User: {turn['question']}"
+    turn_lines: list[str] = []
+    for idx, turn in enumerate(recent_turns, start=1):
+        line = f"Turn {idx} User: {turn['question']}"
         if turn.get("validated_sql"):
-            entry += f"\nSQL: {turn['validated_sql']}"
+            line += f"\nTurn {idx} SQL: {turn['validated_sql']}"
         if turn.get("answer"):
-            entry += f"\nAnswer: {turn['answer']}"
-        formatted_evicted.append(entry)
+            answer_snippet = turn["answer"].strip().replace("\n", " ")
+            if len(answer_snippet) > 300:
+                answer_snippet = answer_snippet[:297] + "..."
+            line += f"\nTurn {idx} Assistant: {answer_snippet}"
+        turn_lines.append(line)
 
-    evicted_block = "\n\n---\n\n".join(formatted_evicted)
-    prompt = (
-        "You maintain long-term memory for an Enterprise E-Commerce Text-to-SQL Assistant.\n"
-        "Update the running summary by incorporating ONLY the important analytical details from the evicted turns:\n"
-        "- Key entities, segments, categories, time ranges, filters, and metrics discussed\n"
-        "- Important SQL assumptions/constraints and key numerical findings\n"
-        "- Ignore greetings, filler, or unrelated out-of-scope chatter\n"
-        "- Keep the summary concise (bullet points or short sentences)\n\n"
-        f"Existing Summary:\n{existing_summary or 'None'}\n\n"
-        f"Evicted Turns to Merge:\n{evicted_block}"
-    )
-
-    try:
-        response = get_summary_llm().invoke(prompt)
-        summary = extract_text_content(response.content).strip()
-        if summary:
-            return summary
-    except Exception as exc:
-        print(f"[Memory Warning] Groq summarization failed ({exc}); using fallback summary.")
-
-    fallback_lines = [existing_summary] if existing_summary else []
-    for turn in evicted_turns:
-        line = f"- Q: {turn['question']}"
-        if turn.get("validated_sql"):
-            line += f" | SQL: {turn['validated_sql']}"
-        fallback_lines.append(line)
-    return "\n".join(fallback_lines)
+    return "Recent Conversation Window:\n" + "\n\n".join(turn_lines)
 
 
 """
@@ -513,26 +455,15 @@ def synthesize_node(state: AgentState) -> dict[str, Any]:
 
 
 def update_memory_node(state: AgentState) -> dict[str, Any]:
-    """Node 7: Keeps a sliding window of 4 turns and summarizes evicted turns with Groq."""
+    """Node 7: Maintains a sliding window of the latest 6 conversation turns."""
     recent_turns = list(state.get("recent_turns") or [])
-    chat_summary = state.get("chat_summary") or ""
-
     recent_turns.append({
         "question": state["question"],
         "intent": state.get("intent"),
         "validated_sql": state.get("validated_sql"),
         "answer": state.get("final_answer"),
     })
-
-    if len(recent_turns) > MEMORY_WINDOW_SIZE:
-        evicted_turns = recent_turns[:-MEMORY_WINDOW_SIZE]
-        recent_turns = recent_turns[-MEMORY_WINDOW_SIZE:]
-        chat_summary = summarize_evicted_turns(chat_summary, evicted_turns)
-
-    return {
-        "recent_turns": recent_turns,
-        "chat_summary": chat_summary,
-    }
+    return {"recent_turns": recent_turns[-MEMORY_WINDOW_SIZE:]}
 
 """
 Routing or conditional nodes of the workflow
@@ -682,9 +613,9 @@ if __name__ == "__main__":
             snapshot = app.get_state({"configurable": {"thread_id": session_thread_id}})
             vals = snapshot.values if snapshot else {}
             turns = vals.get("recent_turns") or []
-            summary = vals.get("chat_summary") or "None"
             print(f"\n[Sliding Window: {len(turns)}/{MEMORY_WINDOW_SIZE} turns]")
-            print(f"[Groq Summary of Evicted Turns]\n{summary}")
+            for idx, turn in enumerate(turns, start=1):
+                print(f"  {idx}. {turn['question']}")
             continue
 
         print("\n" + "=" * 70)
