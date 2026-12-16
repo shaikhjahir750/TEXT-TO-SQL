@@ -1,5 +1,6 @@
 # Core Agent & LLM Orchestration (Gemini + Groq)
 langgraph
+langfuse
 langchain
 langchain-core
 langchain-google-genai

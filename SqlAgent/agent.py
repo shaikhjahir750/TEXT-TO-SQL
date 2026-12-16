@@ -18,8 +18,10 @@ from sqlglot import exp
 
 try:
     from SqlAgent.database import DEFAULT_DB_PATH, SCHEMA_CATALOG, get_connection
+    from SqlAgent.observability import is_langfuse_enabled, trace_agent_run
 except ImportError:
     from database import DEFAULT_DB_PATH, SCHEMA_CATALOG, get_connection
+    from observability import is_langfuse_enabled, trace_agent_run
 
 load_dotenv()
 
@@ -592,18 +594,34 @@ def build_text_to_sql_graph():
 
     return workflow.compile(checkpointer=MemorySaver())
 
-def run_query(app: Any, question: str, thread_id: str = "default") -> dict[str, Any]:
-    """Runs a single user question through the Text-to-SQL graph and prints the output."""
+def run_query(
+    app: Any,
+    question: str,
+    thread_id: str = "default",
+    user_id: Optional[str] = None,
+) -> dict[str, Any]:
+    """Runs a single user question through the Text-to-SQL graph with Langfuse tracing."""
     started = time.perf_counter()
-    result = app.invoke(
-        {
-            "question": question,
-            "retry_count": 0,
-            "max_retries": MAX_RETRIES,
-        },
-        config={"configurable": {"thread_id": thread_id}},
-    )
-    elapsed = time.perf_counter() - started
+    with trace_agent_run(
+        question=question,
+        thread_id=thread_id,
+        user_id=user_id,
+    ) as trace:
+        config: dict[str, Any] = {"configurable": {"thread_id": thread_id}}
+        if trace.callbacks:
+            config["callbacks"] = trace.callbacks
+
+        result = app.invoke(
+            {
+                "question": question,
+                "retry_count": 0,
+                "max_retries": MAX_RETRIES,
+            },
+            config=config,
+        )
+        elapsed = time.perf_counter() - started
+        trace.finalize(result, elapsed)
+
     print(f"INTENT: {result.get('intent')}")
     if result.get("validated_sql"):
         print(f"VALIDATED SQL:\n{result['validated_sql']}")
@@ -625,9 +643,10 @@ if __name__ == "__main__":
         sys.exit(0)
 
     session_thread_id = str(uuid.uuid4())
+    obs_status = "enabled" if is_langfuse_enabled() else "disabled (set LANGFUSE_* keys in .env)"
     print(
         "E-Commerce Text-to-SQL Assistant "
-        "(commands: 'memory', 'clear', 'exit')"
+        f"(Langfuse: {obs_status} | commands: 'memory', 'clear', 'exit')"
     )
     while True:
         try:

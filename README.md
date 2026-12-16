@@ -11,6 +11,7 @@ An agentic Text-to-SQL assistant built with **LangGraph**, **Groq + Google Gemin
 - **AST Security Guard (`sql_guard_node`):** Uses `sqlglot` to fail fast (without retrying) on multi-statement queries, non-`SELECT` statements, and mutating/file operations (`INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `CREATE`, `COPY`, `Command`), while enforcing `LIMIT 100` if omitted.
 - **Sliding-Window Memory (`update_memory_node`):** Keeps the last 6 turns in a sliding window (`MemorySaver`) to support multi-step follow-up questions with zero extra summarization latency.
 - **Modular Persistent DuckDB (`SqlAgent/database.py`):** Stores and queries a local `data/ecommerce.duckdb` file in read-only mode.
+- **LLM Observability (`SqlAgent/observability.py`):** Traces LangGraph nodes, LLM calls, session IDs, SQL validation outcomes, and retry scores via Langfuse (auto-disabled cleanly if keys are not set).
 - **Clean Output (`pandas` + Text):** Displays SQL query results as formatted `pandas` tables and extracts clean Markdown text from LLM responses.
 
 ## Project Structure
@@ -20,6 +21,7 @@ TEXT-TO-SQL/
 ├── SqlAgent/
 │   ├── __init__.py      # Package marker
 │   ├── database.py      # Star Schema catalog, DDL/seed data, and DuckDB helpers
+│   ├── observability.py # Langfuse tracing, session metadata, and SQL scores
 │   └── agent.py         # LangGraph Text-to-SQL workflow and CLI runner
 ├── data/
 │   └── ecommerce.duckdb # Generated locally (gitignored)
@@ -53,6 +55,11 @@ TEXT-TO-SQL/
    ```env
    GOOGLE_API_KEY=your_gemini_api_key_here
    GROQ_API_KEY=your_groq_api_key_here
+
+   # Optional: Langfuse LLM Observability
+   LANGFUSE_PUBLIC_KEY=pk-lf-...
+   LANGFUSE_SECRET_KEY=sk-lf-...
+   LANGFUSE_BASE_URL=https://cloud.langfuse.com
    ```
 
 4. **Create and preview the local DuckDB database:**
