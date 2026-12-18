@@ -20,6 +20,10 @@ __pycache__/
 *.duckdb.wal
 *.duckdb.tmp
 
+# Evaluation run outputs and reports (timestamped locally)
+evals/runs/
+evals/reports/
+
 # OS & editor files
 .DS_Store
 Thumbs.db

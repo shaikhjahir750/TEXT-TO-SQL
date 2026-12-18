@@ -50,7 +50,12 @@ class TraceSession:
                 return cb.last_trace_id
         return None
 
-    def finalize(self, result: dict[str, Any], elapsed_seconds: float) -> None:
+    def finalize(
+        self,
+        result: dict[str, Any],
+        elapsed_seconds: float,
+        metrics: Optional[dict[str, Any]] = None,
+    ) -> None:
         """Records final query output, error status, and evaluation scores on the trace."""
         if self._observation is None or self._client is None:
             return
@@ -60,6 +65,7 @@ class TraceSession:
         security_blocked = bool(result.get("security_blocked"))
         retry_count = int(result.get("retry_count", 0))
         query_result = result.get("query_result")
+        run_metrics = metrics or {}
 
         level = "WARNING" if security_blocked else ("ERROR" if error_message else "DEFAULT")
         self._observation.update(
@@ -74,6 +80,9 @@ class TraceSession:
                 "security_blocked": security_blocked,
                 "error_message": error_message,
                 "elapsed_seconds": round(elapsed_seconds, 3),
+                "fallback_used": run_metrics.get("fallback_used", False),
+                "fallback_count": run_metrics.get("fallback_count", 0),
+                "models_used": run_metrics.get("models_used", []),
             },
             level=level,
             status_message=error_message,

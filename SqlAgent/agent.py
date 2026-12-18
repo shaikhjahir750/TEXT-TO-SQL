@@ -1,3 +1,4 @@
+from contextvars import ContextVar
 import os
 import sys
 import time
@@ -144,21 +145,32 @@ def _client_label(client: Any) -> str:
     return f"{type(client).__name__}({model_name})"
 
 
+_RUN_METRICS: ContextVar[Optional[dict[str, Any]]] = ContextVar("_RUN_METRICS", default=None)
+
+
 def _run_with_fallback(call_fn: Any) -> Any:
     """Runs an LLM call across ordered clients (Gemini primary -> Groq fallbacks)."""
     clients = _ordered_llms()
     errors: list[str] = []
     last_exc: Optional[Exception] = None
+    run_metrics = _RUN_METRICS.get()
 
     for idx, client in enumerate(clients):
+        label = _client_label(client)
         try:
             result = call_fn(client)
+            if run_metrics is not None:
+                run_metrics["models_used"].append(label)
+                if idx > 0:
+                    run_metrics["fallback_used"] = True
+                    run_metrics["fallback_count"] += 1
+                    run_metrics["fallback_reasons"].extend(errors)
             if idx > 0:
-                print(f"[LLM Fallback] Answered using {_client_label(client)}")
+                print(f"[LLM Fallback] Answered using {label}")
             return result
         except Exception as exc:
             last_exc = exc
-            errors.append(f"{_client_label(client)}: {exc}")
+            errors.append(f"{label}: {exc}")
 
     raise RuntimeError("All configured LLMs failed -> " + " | ".join(errors)) from last_exc
 
@@ -594,33 +606,79 @@ def build_text_to_sql_graph():
 
     return workflow.compile(checkpointer=MemorySaver())
 
+def _determine_guard_passed(result: dict[str, Any]) -> Optional[bool]:
+    """Determines whether sql_guard_node passed (True), blocked/failed (False), or was not reached (None)."""
+    if result.get("security_blocked"):
+        return False
+    if result.get("validated_sql") is not None:
+        return True
+    if result.get("intent") == "data_query":
+        err = result.get("error_message") or ""
+        if err.startswith("SQL Syntax Error") or err.startswith("Security Policy Violation"):
+            return False
+    return None
+
+
+def invoke_with_metrics(
+    app: Any,
+    question: str,
+    thread_id: str = "default",
+    user_id: Optional[str] = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Invokes the Text-to-SQL graph with Langfuse tracing and returns (result, metrics)."""
+    metrics: dict[str, Any] = {
+        "latency_seconds": 0.0,
+        "fallback_used": False,
+        "fallback_count": 0,
+        "models_used": [],
+        "fallback_reasons": [],
+        "guard_passed": None,
+        "retry_count": 0,
+    }
+    token = _RUN_METRICS.set(metrics)
+    started = time.perf_counter()
+    try:
+        with trace_agent_run(
+            question=question,
+            thread_id=thread_id,
+            user_id=user_id,
+        ) as trace:
+            config: dict[str, Any] = {"configurable": {"thread_id": thread_id}}
+            if trace.callbacks:
+                config["callbacks"] = trace.callbacks
+
+            result = app.invoke(
+                {
+                    "question": question,
+                    "retry_count": 0,
+                    "max_retries": MAX_RETRIES,
+                },
+                config=config,
+            )
+            elapsed = time.perf_counter() - started
+            metrics["latency_seconds"] = round(elapsed, 4)
+            metrics["guard_passed"] = _determine_guard_passed(result)
+            metrics["retry_count"] = int(result.get("retry_count", 0))
+            trace.finalize(result, elapsed, metrics=metrics)
+        return result, metrics
+    finally:
+        _RUN_METRICS.reset(token)
+
+
 def run_query(
     app: Any,
     question: str,
     thread_id: str = "default",
     user_id: Optional[str] = None,
 ) -> dict[str, Any]:
-    """Runs a single user question through the Text-to-SQL graph with Langfuse tracing."""
-    started = time.perf_counter()
-    with trace_agent_run(
+    """Runs a single user question through the Text-to-SQL graph and prints the output."""
+    result, metrics = invoke_with_metrics(
+        app=app,
         question=question,
         thread_id=thread_id,
         user_id=user_id,
-    ) as trace:
-        config: dict[str, Any] = {"configurable": {"thread_id": thread_id}}
-        if trace.callbacks:
-            config["callbacks"] = trace.callbacks
-
-        result = app.invoke(
-            {
-                "question": question,
-                "retry_count": 0,
-                "max_retries": MAX_RETRIES,
-            },
-            config=config,
-        )
-        elapsed = time.perf_counter() - started
-        trace.finalize(result, elapsed)
+    )
+    elapsed = metrics["latency_seconds"]
 
     print(f"INTENT: {result.get('intent')}")
     if result.get("validated_sql"):

@@ -23,6 +23,11 @@ TEXT-TO-SQL/
 │   ├── database.py      # Star Schema catalog, DDL/seed data, and DuckDB helpers
 │   ├── observability.py # Langfuse tracing, session metadata, and SQL scores
 │   └── agent.py         # LangGraph Text-to-SQL workflow and CLI runner
+├── evals/
+│   ├── __init__.py      # Eval package marker
+│   ├── dataset.json     # 36-query benchmark dataset
+│   ├── generate_answers.py # Step 1: runs agent and saves timestamped predictions
+│   └── evaluate.py      # Step 2: scores saved predictions without overwriting runs
 ├── data/
 │   └── ecommerce.duckdb # Generated locally (gitignored)
 ├── .env                 # Local API keys (gitignored)
@@ -92,3 +97,19 @@ python SqlAgent/agent.py "Which customer segment generated the highest revenue i
   - `Delete all cancelled orders from fact_orders.`
   - `Drop the dim_products table.`
   - `What is the weather in Mumbai today?`
+
+## Evaluation
+
+Answer generation and scoring are separated into two scripts so prior runs and reports are never overwritten:
+
+1. **Generate predictions** (runs the 36-query dataset in `evals/dataset.json` and saves a timestamped file under `evals/runs/`):
+   ```powershell
+   python evals/generate_answers.py
+   ```
+   *(Optional: `--limit 5` or `--categories simple_aggregation,security_guard` to run a subset.)*
+
+2. **Evaluate predictions** (scores the latest predictions file—or `--predictions <path>`—and saves a timestamped report under `evals/reports/`):
+   ```powershell
+   python evals/evaluate.py
+   ```
+   Computes **Latency** (mean/p50/p95/max), **Execution Accuracy** against DuckDB gold queries, **Intent Match**, **Guard Pass**, **Fallback Usage**, and **Retry Count**.
