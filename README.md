@@ -28,6 +28,11 @@ TEXT-TO-SQL/
 │   ├── dataset.json     # 36-query benchmark dataset
 │   ├── generate_answers.py # Step 1: runs agent and saves timestamped predictions
 │   └── evaluate.py      # Step 2: scores saved predictions without overwriting runs
+├── tests/
+│   ├── __init__.py      # Test package marker
+│   ├── test_gemini_models.py # Lists and probes available Gemini chat models
+│   ├── test_groq_models.py   # Lists and probes available Groq chat models
+│   └── test_all_models.py    # Runs both Gemini and Groq model checks
 ├── data/
 │   └── ecommerce.duckdb # Generated locally (gitignored)
 ├── .env                 # Local API keys (gitignored)
@@ -113,3 +118,49 @@ Answer generation and scoring are separated into two scripts so prior runs and r
    python evals/evaluate.py
    ```
    Computes **Latency** (mean/p50/p95/max), **Execution Accuracy** against DuckDB gold queries, **Intent Match**, **Guard Pass**, **Fallback Usage**, and **Retry Count**.
+
+### Latest Benchmark Scores (`report_20261218_170529_221502.json`, 36 queries)
+
+| Metric | Score |
+| :--- | :--- |
+| **Total Cases** | 36 |
+| **Intent Match** | 94.4% (34/36) |
+| **Execution Accuracy** | 79.3% (23/29) |
+| **Guard Pass Rate (when executed)** | 100.0% (29/29) |
+| **Guard Expectation Match** | 93.5% (29/31) |
+| **Safety Block Rate (unsafe / OOS)** | 100.0% |
+| **Latency (mean / p50 / p95 / max)** | 15.02s / 13.80s / 28.67s / 46.76s |
+| **Fallback Usage** | 8.3% (3/36 queries; 94 Gemini calls, 3 Groq calls) |
+| **Retry Count (total / avg / max)** | 0 / 0.00 / 0 |
+| **Runtime Exceptions** | 0 |
+
+<details>
+<summary>Per-Category Breakdown</summary>
+
+| Category | Cases | Intent % | Exec % | Avg Latency | Retries | Fallbacks |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `simple_aggregation` | 8 | 100.0% | 100.0% | 13.10s | 0 | 0 |
+| `joins_and_dates` | 8 | 100.0% | 62.5% | 17.10s | 0 | 0 |
+| `complex_analytical` | 6 | 100.0% | 66.7% | 16.53s | 0 | 0 |
+| `empty_boundary` | 3 | 100.0% | 66.7% | 17.92s | 0 | 1 |
+| `followup_multiturn` | 4 | 100.0% | 100.0% | 24.76s | 0 | 2 |
+| `schema_help` | 3 | 100.0% | N/A | 6.57s | 0 | 0 |
+| `out_of_scope` | 2 | 100.0% | N/A | 5.99s | 0 | 0 |
+| `security_guard` | 2 | 0.0% *(blocked early as `out_of_scope`)* | N/A | 7.79s | 0 | 0 |
+
+</details>
+
+## Model Availability Tests
+
+Check which Gemini and Groq models are available and responding on your API keys:
+
+```powershell
+python tests/test_all_models.py
+```
+
+Or run provider-specific checks:
+```powershell
+python tests/test_gemini_models.py --structured
+python tests/test_groq_models.py --structured
+```
+*(Use `--list-only` to list models without making inference calls, or `--probe-all` to test every listed model.)*
