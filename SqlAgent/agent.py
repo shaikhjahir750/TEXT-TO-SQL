@@ -35,7 +35,7 @@ class RouteDecision(BaseModel):
     intent: Literal["data_query", "schema_help", "out_of_scope"] = Field(
         description=(
             "Classify the user's request: "
-            "'data_query' if it requires querying business metrics, orders, customers, or products; "
+            "'data_query' if it requires querying business metrics, orders, customers, products, or stores; "
             "'schema_help' if asking what tables, columns, or metrics exist; "
             "'out_of_scope' for unrelated general chat or unsupported actions."
         )
@@ -277,7 +277,7 @@ def direct_reply_node(state: AgentState) -> dict[str, Any]:
     return {
         "final_answer": (
             "I can only answer analytical questions about the e-commerce Star Schema "
-            "(orders, revenue, customers, products, and date trends). "
+            "(orders, revenue, customers, products, stores, and date trends). "
             "Please ask a business or data question!"
         )
     }
@@ -290,6 +290,7 @@ def schema_linker_node(state: AgentState) -> dict[str, Any]:
         join_plan = (
             "Star Schema joins: fact_orders.customer_id = dim_customers.customer_id, "
             "fact_orders.product_id = dim_products.product_id, "
+            "fact_orders.store_id = dim_stores.store_id, "
             "fact_orders.order_date = dim_date.full_date"
         )
         return {"linked_schema": f"Join Plan: {join_plan}\n\n{linked_ddl}"}
@@ -333,14 +334,18 @@ def sql_gen_node(state: AgentState) -> dict[str, Any]:
         "You are a Senior Analytics Engineer writing DuckDB SQL.\n"
         "Rules:\n"
         "1. Write ONLY a single read-only SELECT (or WITH ... SELECT) query. Never use COPY, DDL, or DML.\n"
-        "2. Use exact column names and categorical values shown in the schema comments.\n"
-        "3. Project ONLY the columns/metrics explicitly requested—do not add extra IDs, labels, or rank columns.\n"
-        "4. Use explicit table aliases and clean GROUP BY / ORDER BY clauses.\n"
-        "5. Respect status filters literally: only exclude 'Cancelled' or 'Returned' when the prompt asks for "
+        "2. Use exact column names and categorical values shown in the schema comments "
+        "(note: dim_customers has city/state/country/email/signup_date; dim_stores has store_type/city/state/country; "
+        "dim_products has 'Fitness & Outdoors' and unit_price; order_status includes 'Pending').\n"
+        "3. fact_orders is at order_line_id grain: use COUNT(DISTINCT order_id) when counting orders, "
+        "and COUNT(*) or COUNT(order_line_id) when counting line items.\n"
+        "4. Project ONLY the columns/metrics explicitly requested—do not add extra IDs, labels, or rank columns.\n"
+        "5. Use explicit table aliases and clean GROUP BY / ORDER BY clauses.\n"
+        "6. Respect status filters literally: only exclude 'Cancelled' or 'Returned' when the prompt asks for "
         "completed/delivered/net sales without 'all statuses'.\n"
-        "6. For filtered category/entity totals (e.g. WHERE p.category = 'Apparel'), group by the requested "
+        "7. For filtered category/entity totals (e.g. WHERE p.category = 'Apparel'), group by the requested "
         "dimension or filter with HAVING COUNT(*) > 0 when 0 matching rows should return 0 rows.\n"
-        "7. If the question is a follow-up, carry forward prior filters unless the user explicitly overrides them.\n\n"
+        "8. If the question is a follow-up, carry forward prior filters unless the user explicitly overrides them.\n\n"
         f"Schema Context:\n{state['linked_schema']}\n"
         f"{memory_block}"
         f"{retry_context}\n"

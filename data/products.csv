@@ -1,0 +1,221 @@
+product_id,product_name,category,sub_category,unit_cost,unit_price
+PRD-1001,ANC Wireless Headphones,Electronics,Audio,75.0,199.99
+PRD-1002,ANC Wireless Headphones - Ultra Edition,Electronics,Audio,81.0,215.99
+PRD-1003,ANC Wireless Headphones - Classic Edition,Electronics,Audio,87.0,231.99
+PRD-1004,ANC Wireless Headphones - Prime Edition,Electronics,Audio,93.0,247.99
+PRD-1005,Studio Condenser Mic,Electronics,Audio,42.0,119.0
+PRD-1006,Studio Condenser Mic - Prime Edition,Electronics,Audio,45.36,128.52
+PRD-1007,Studio Condenser Mic - Max Edition,Electronics,Audio,48.72,138.04
+PRD-1008,Studio Condenser Mic - Elite Edition,Electronics,Audio,52.08,147.56
+PRD-1009,Bluetooth Soundbar,Electronics,Audio,60.0,159.5
+PRD-1010,Bluetooth Soundbar - Elite Edition,Electronics,Audio,64.8,172.26
+PRD-1011,Bluetooth Soundbar - Ultra Edition,Electronics,Audio,69.6,185.02
+PRD-1012,Bluetooth Soundbar - Classic Edition,Electronics,Audio,74.4,197.78
+PRD-1013,True Wireless Earbuds,Electronics,Audio,28.0,79.99
+PRD-1014,True Wireless Earbuds - Classic Edition,Electronics,Audio,30.24,86.39
+PRD-1015,True Wireless Earbuds - Prime Edition,Electronics,Audio,32.48,92.79
+PRD-1016,True Wireless Earbuds - Max Edition,Electronics,Audio,34.72,99.19
+PRD-1017,Hi-Fi Bookshelf Speakers,Electronics,Audio,110.0,279.0
+PRD-1018,Hi-Fi Bookshelf Speakers - Max Edition,Electronics,Audio,118.8,301.32
+PRD-1019,Hi-Fi Bookshelf Speakers - Elite Edition,Electronics,Audio,127.6,323.64
+PRD-1020,Hi-Fi Bookshelf Speakers - Ultra Edition,Electronics,Audio,136.4,345.96
+PRD-1021,Mechanical RGB Keyboard,Electronics,Peripherals,38.0,109.99
+PRD-1022,Mechanical RGB Keyboard - Ultra Edition,Electronics,Peripherals,41.04,118.79
+PRD-1023,Mechanical RGB Keyboard - Classic Edition,Electronics,Peripherals,44.08,127.59
+PRD-1024,Mechanical RGB Keyboard - Prime Edition,Electronics,Peripherals,47.12,136.39
+PRD-1025,Ergonomic Vertical Mouse,Electronics,Peripherals,19.0,54.99
+PRD-1026,Ergonomic Vertical Mouse - Prime Edition,Electronics,Peripherals,20.52,59.39
+PRD-1027,Ergonomic Vertical Mouse - Max Edition,Electronics,Peripherals,22.04,63.79
+PRD-1028,Ergonomic Vertical Mouse - Elite Edition,Electronics,Peripherals,23.56,68.19
+PRD-1029,4K Ultra HD Webcam,Electronics,Peripherals,45.0,129.99
+PRD-1030,4K Ultra HD Webcam - Elite Edition,Electronics,Peripherals,48.6,140.39
+PRD-1031,4K Ultra HD Webcam - Ultra Edition,Electronics,Peripherals,52.2,150.79
+PRD-1032,4K Ultra HD Webcam - Classic Edition,Electronics,Peripherals,55.8,161.19
+PRD-1033,XL Extended Desk Mat,Electronics,Peripherals,8.0,29.99
+PRD-1034,XL Extended Desk Mat - Classic Edition,Electronics,Peripherals,8.64,32.39
+PRD-1035,XL Extended Desk Mat - Prime Edition,Electronics,Peripherals,9.28,34.79
+PRD-1036,XL Extended Desk Mat - Max Edition,Electronics,Peripherals,9.92,37.19
+PRD-1037,USB-C 10-in-1 Hub,Electronics,Peripherals,24.0,69.99
+PRD-1038,USB-C 10-in-1 Hub - Max Edition,Electronics,Peripherals,25.92,75.59
+PRD-1039,USB-C 10-in-1 Hub - Elite Edition,Electronics,Peripherals,27.84,81.19
+PRD-1040,USB-C 10-in-1 Hub - Ultra Edition,Electronics,Peripherals,29.76,86.79
+PRD-1041,27-inch 144Hz IPS Monitor,Electronics,Displays,145.0,329.99
+PRD-1042,27-inch 144Hz IPS Monitor - Ultra Edition,Electronics,Displays,156.6,356.39
+PRD-1043,27-inch 144Hz IPS Monitor - Classic Edition,Electronics,Displays,168.2,382.79
+PRD-1044,27-inch 144Hz IPS Monitor - Prime Edition,Electronics,Displays,179.8,409.19
+PRD-1045,34-inch Curved Ultrawide,Electronics,Displays,260.0,549.99
+PRD-1046,34-inch Curved Ultrawide - Prime Edition,Electronics,Displays,280.8,593.99
+PRD-1047,34-inch Curved Ultrawide - Max Edition,Electronics,Displays,301.6,637.99
+PRD-1048,34-inch Curved Ultrawide - Elite Edition,Electronics,Displays,322.4,681.99
+PRD-1049,15.6-inch Portable Monitor,Electronics,Displays,85.0,189.99
+PRD-1050,15.6-inch Portable Monitor - Elite Edition,Electronics,Displays,91.8,205.19
+PRD-1051,15.6-inch Portable Monitor - Ultra Edition,Electronics,Displays,98.6,220.39
+PRD-1052,15.6-inch Portable Monitor - Classic Edition,Electronics,Displays,105.4,235.59
+PRD-1053,Dual Monitor Gas Spring Arm,Electronics,Displays,22.0,64.99
+PRD-1054,Dual Monitor Gas Spring Arm - Classic Edition,Electronics,Displays,23.76,70.19
+PRD-1055,Dual Monitor Gas Spring Arm - Prime Edition,Electronics,Displays,25.52,75.39
+PRD-1056,Dual Monitor Gas Spring Arm - Max Edition,Electronics,Displays,27.28,80.59
+PRD-1057,1TB NVMe M.2 SSD,Electronics,Storage,48.0,114.99
+PRD-1058,1TB NVMe M.2 SSD - Max Edition,Electronics,Storage,51.84,124.19
+PRD-1059,1TB NVMe M.2 SSD - Elite Edition,Electronics,Storage,55.68,133.39
+PRD-1060,1TB NVMe M.2 SSD - Ultra Edition,Electronics,Storage,59.52,142.59
+PRD-1061,2TB Portable External SSD,Electronics,Storage,72.0,169.99
+PRD-1062,2TB Portable External SSD - Ultra Edition,Electronics,Storage,77.76,183.59
+PRD-1063,2TB Portable External SSD - Classic Edition,Electronics,Storage,83.52,197.19
+PRD-1064,2TB Portable External SSD - Prime Edition,Electronics,Storage,89.28,210.79
+PRD-1065,256GB High-Speed SD Card,Electronics,Storage,14.0,39.99
+PRD-1066,256GB High-Speed SD Card - Prime Edition,Electronics,Storage,15.12,43.19
+PRD-1067,256GB High-Speed SD Card - Max Edition,Electronics,Storage,16.24,46.39
+PRD-1068,256GB High-Speed SD Card - Elite Edition,Electronics,Storage,17.36,49.59
+PRD-1069,Merino Wool Crewneck Sweater,Apparel,Tops,24.0,75.0
+PRD-1070,Merino Wool Crewneck Sweater - Elite Edition,Apparel,Tops,25.92,81.0
+PRD-1071,Merino Wool Crewneck Sweater - Ultra Edition,Apparel,Tops,27.84,87.0
+PRD-1072,Merino Wool Crewneck Sweater - Classic Edition,Apparel,Tops,29.76,93.0
+PRD-1073,Organic Cotton Heavyweight Tee,Apparel,Tops,9.0,28.0
+PRD-1074,Organic Cotton Heavyweight Tee - Classic Edition,Apparel,Tops,9.72,30.24
+PRD-1075,Organic Cotton Heavyweight Tee - Prime Edition,Apparel,Tops,10.44,32.48
+PRD-1076,Organic Cotton Heavyweight Tee - Max Edition,Apparel,Tops,11.16,34.72
+PRD-1077,Oxford Button-Down Shirt,Apparel,Tops,18.0,58.0
+PRD-1078,Oxford Button-Down Shirt - Max Edition,Apparel,Tops,19.44,62.64
+PRD-1079,Oxford Button-Down Shirt - Elite Edition,Apparel,Tops,20.88,67.28
+PRD-1080,Oxford Button-Down Shirt - Ultra Edition,Uncategorized,Tops,22.32,71.92
+PRD-1081,Quarter-Zip Fleece Pullover,Apparel,Tops,21.0,65.0
+PRD-1082,Quarter-Zip Fleece Pullover - Ultra Edition,Apparel,Tops,22.68,70.2
+PRD-1083,Quarter-Zip Fleece Pullover - Classic Edition,Apparel,Tops,24.36,75.4
+PRD-1084,Quarter-Zip Fleece Pullover - Prime Edition,Apparel,Tops,26.04,80.6
+PRD-1085,Waterproof Breathable Rain Jacket,Apparel,Outerwear,42.0,125.0
+PRD-1086,Waterproof Breathable Rain Jacket - Prime Edition,Apparel,Outerwear,45.36,135.0
+PRD-1087,Waterproof Breathable Rain Jacket - Max Edition,Apparel,Outerwear,48.72,145.0
+PRD-1088,Waterproof Breathable Rain Jacket - Elite Edition,Apparel,Outerwear,52.08,155.0
+PRD-1089,Insulated Down Puffer Vest,Apparel,Outerwear,35.0,98.0
+PRD-1090,Insulated Down Puffer Vest - Elite Edition,Apparel,Outerwear,37.8,105.84
+PRD-1091,Insulated Down Puffer Vest - Ultra Edition,Apparel,Outerwear,40.6,113.68
+PRD-1092,Insulated Down Puffer Vest - Classic Edition,Apparel,Outerwear,43.4,121.52
+PRD-1093,Windproof Softshell Jacket,Apparel,Outerwear,38.0,110.0
+PRD-1094,Windproof Softshell Jacket - Classic Edition,Apparel,Outerwear,41.04,118.8
+PRD-1095,Windproof Softshell Jacket - Prime Edition,Apparel,Outerwear,44.08,127.6
+PRD-1096,Windproof Softshell Jacket - Max Edition,Apparel,Outerwear,47.12,136.4
+PRD-1097,Packable Anorak Windbreaker,Apparel,Outerwear,26.0,78.0
+PRD-1098,Packable Anorak Windbreaker - Max Edition,Apparel,Outerwear,28.08,84.24
+PRD-1099,Packable Anorak Windbreaker - Elite Edition,Apparel,Outerwear,30.16,90.48
+PRD-1100,Packable Anorak Windbreaker - Ultra Edition,Apparel,Outerwear,32.24,96.72
+PRD-1101,4-Way Stretch Tech Chinos,Apparel,Bottoms,20.0,68.0
+PRD-1102,4-Way Stretch Tech Chinos - Ultra Edition,Apparel,Bottoms,21.6,73.44
+PRD-1103,4-Way Stretch Tech Chinos - Classic Edition,Apparel,Bottoms,23.2,78.88
+PRD-1104,4-Way Stretch Tech Chinos - Prime Edition,Apparel,Bottoms,24.8,84.32
+PRD-1105,Moisture-Wicking Joggers,Apparel,Bottoms,16.0,54.0
+PRD-1106,Moisture-Wicking Joggers - Prime Edition,Apparel,Bottoms,17.28,58.32
+PRD-1107,Moisture-Wicking Joggers - Max Edition,Apparel,Bottoms,18.56,62.64
+PRD-1108,Moisture-Wicking Joggers - Elite Edition,Apparel,Bottoms,19.84,66.96
+PRD-1109,Selvedge Denim Jeans,Apparel,Bottoms,32.0,95.0
+PRD-1110,Selvedge Denim Jeans - Elite Edition,Apparel,Bottoms,34.56,102.6
+PRD-1111,Selvedge Denim Jeans - Ultra Edition,Apparel,Bottoms,37.12,110.2
+PRD-1112,Selvedge Denim Jeans - Classic Edition,Apparel,Bottoms,39.68,117.8
+PRD-1113,Lined Running Shorts,Apparel,Bottoms,12.0,38.0
+PRD-1114,Lined Running Shorts - Classic Edition,Apparel,Bottoms,12.96,41.04
+PRD-1115,Lined Running Shorts - Prime Edition,Apparel,Bottoms,13.92,44.08
+PRD-1116,Lined Running Shorts - Max Edition,Apparel,Bottoms,14.88,47.12
+PRD-1117,All-Terrain Trail Runners,Apparel,Footwear,44.0,130.0
+PRD-1118,All-Terrain Trail Runners - Max Edition,Apparel,Footwear,47.52,140.4
+PRD-1119,All-Terrain Trail Runners - Elite Edition,Apparel,Footwear,51.04,150.8
+PRD-1120,All-Terrain Trail Runners - Ultra Edition,Apparel,Footwear,54.56,161.2
+PRD-1121,Minimalist Leather Sneakers,Apparel,Footwear,48.0,145.0
+PRD-1122,Minimalist Leather Sneakers - Ultra Edition,Apparel,Footwear,51.84,156.6
+PRD-1123,Minimalist Leather Sneakers - Classic Edition,Apparel,Footwear,55.68,168.2
+PRD-1124,Minimalist Leather Sneakers - Prime Edition,Apparel,Footwear,59.52,179.8
+PRD-1125,Merino Cushion Crew Socks 3-Pack,Uncategorized,Footwear,7.0,24.0
+PRD-1126,Merino Cushion Crew Socks 3-Pack - Prime Edition,Apparel,Footwear,7.56,25.92
+PRD-1127,Merino Cushion Crew Socks 3-Pack - Max Edition,Apparel,Footwear,8.12,27.84
+PRD-1128,Merino Cushion Crew Socks 3-Pack - Elite Edition,Apparel,Footwear,8.68,29.76
+PRD-1129,12-Inch Pre-Seasoned Cast Iron Skillet,Home & Kitchen,Cookware,19.0,49.99
+PRD-1130,12-Inch Pre-Seasoned Cast Iron Skillet - Elite Edition,Home & Kitchen,Cookware,20.52,53.99
+PRD-1131,12-Inch Pre-Seasoned Cast Iron Skillet - Ultra Edition,Home & Kitchen,Cookware,22.04,57.99
+PRD-1132,12-Inch Pre-Seasoned Cast Iron Skillet - Classic Edition,Home & Kitchen,Cookware,23.56,61.99
+PRD-1133,Tri-Ply Stainless Steel Saucepan,Home & Kitchen,Cookware,34.0,89.99
+PRD-1134,Tri-Ply Stainless Steel Saucepan - Classic Edition,Home & Kitchen,Cookware,36.72,97.19
+PRD-1135,Tri-Ply Stainless Steel Saucepan - Prime Edition,Home & Kitchen,Cookware,39.44,104.39
+PRD-1136,Tri-Ply Stainless Steel Saucepan - Max Edition,Home & Kitchen,Cookware,42.16,111.59
+PRD-1137,Enameled Dutch Oven 6-Quart,Home & Kitchen,Cookware,46.0,129.99
+PRD-1138,Enameled Dutch Oven 6-Quart - Max Edition,Home & Kitchen,Cookware,49.68,140.39
+PRD-1139,Enameled Dutch Oven 6-Quart - Elite Edition,Home & Kitchen,Cookware,53.36,150.79
+PRD-1140,Enameled Dutch Oven 6-Quart - Ultra Edition,Home & Kitchen,Cookware,57.04,161.19
+PRD-1141,Non-Stick Ceramic Frying Pan,Home & Kitchen,Cookware,22.0,59.99
+PRD-1142,Non-Stick Ceramic Frying Pan - Ultra Edition,Home & Kitchen,Cookware,23.76,64.79
+PRD-1143,Non-Stick Ceramic Frying Pan - Classic Edition,Home & Kitchen,Cookware,25.52,69.59
+PRD-1144,Non-Stick Ceramic Frying Pan - Prime Edition,Home & Kitchen,Cookware,27.28,74.39
+PRD-1145,Electric Gooseneck Kettle,Home & Kitchen,Coffee & Tea,29.0,79.99
+PRD-1146,Electric Gooseneck Kettle - Prime Edition,Home & Kitchen,Coffee & Tea,31.32,86.39
+PRD-1147,Electric Gooseneck Kettle - Max Edition,Home & Kitchen,Coffee & Tea,33.64,92.79
+PRD-1148,Electric Gooseneck Kettle - Elite Edition,Home & Kitchen,Coffee & Tea,35.96,99.19
+PRD-1149,Conical Burr Coffee Grinder,Home & Kitchen,Coffee & Tea,55.0,149.0
+PRD-1150,Conical Burr Coffee Grinder - Elite Edition,Home & Kitchen,Coffee & Tea,59.4,160.92
+PRD-1151,Conical Burr Coffee Grinder - Ultra Edition,Home & Kitchen,Coffee & Tea,63.8,172.84
+PRD-1152,Conical Burr Coffee Grinder - Classic Edition,Home & Kitchen,Coffee & Tea,68.2,184.76
+PRD-1153,Borosilicate Pour-Over Carafe,Home & Kitchen,Coffee & Tea,11.0,34.5
+PRD-1154,Borosilicate Pour-Over Carafe - Classic Edition,Home & Kitchen,Coffee & Tea,11.88,37.26
+PRD-1155,Borosilicate Pour-Over Carafe - Prime Edition,Home & Kitchen,Coffee & Tea,12.76,40.02
+PRD-1156,Borosilicate Pour-Over Carafe - Max Edition,Home & Kitchen,Coffee & Tea,13.64,42.78
+PRD-1157,Double-Wall Espresso Glasses,Home & Kitchen,Coffee & Tea,9.0,26.0
+PRD-1158,Double-Wall Espresso Glasses - Max Edition,Home & Kitchen,Coffee & Tea,9.72,28.08
+PRD-1159,Double-Wall Espresso Glasses - Elite Edition,Home & Kitchen,Coffee & Tea,10.44,30.16
+PRD-1160,Double-Wall Espresso Glasses - Ultra Edition,Home & Kitchen,Coffee & Tea,11.16,32.24
+PRD-1161,8-Inch Forged Chef Knife,Home & Kitchen,Cutlery,31.0,85.0
+PRD-1162,8-Inch Forged Chef Knife - Ultra Edition,Home & Kitchen,Cutlery,33.48,91.8
+PRD-1163,8-Inch Forged Chef Knife - Classic Edition,Home & Kitchen,Cutlery,35.96,98.6
+PRD-1164,8-Inch Forged Chef Knife - Prime Edition,Home & Kitchen,Cutlery,38.44,105.4
+PRD-1165,Santoku Knife 7-Inch,Home & Kitchen,Cutlery,27.0,74.0
+PRD-1166,Santoku Knife 7-Inch - Prime Edition,Home & Kitchen,Cutlery,29.16,79.92
+PRD-1167,Santoku Knife 7-Inch - Max Edition,Home & Kitchen,Cutlery,31.32,85.84
+PRD-1168,Santoku Knife 7-Inch - Elite Edition,Home & Kitchen,Cutlery,33.48,91.76
+PRD-1169,End-Grain Acacia Cutting Board,Home & Kitchen,Cutlery,18.0,48.0
+PRD-1170,End-Grain Acacia Cutting Board - Elite Edition,Uncategorized,Cutlery,19.44,51.84
+PRD-1171,End-Grain Acacia Cutting Board - Ultra Edition,Home & Kitchen,Cutlery,20.88,55.68
+PRD-1172,End-Grain Acacia Cutting Board - Classic Edition,Home & Kitchen,Cutlery,22.32,59.52
+PRD-1173,40oz Insulated Stainless Tumbler,Home & Kitchen,Hydration,10.0,35.0
+PRD-1174,40oz Insulated Stainless Tumbler - Classic Edition,Home & Kitchen,Hydration,10.8,37.8
+PRD-1175,40oz Insulated Stainless Tumbler - Prime Edition,Home & Kitchen,Hydration,11.6,40.6
+PRD-1176,40oz Insulated Stainless Tumbler - Max Edition,Home & Kitchen,Hydration,12.4,43.4
+PRD-1177,Wide-Mouth Vacuum Flask 32oz,Home & Kitchen,Hydration,12.0,39.95
+PRD-1178,Wide-Mouth Vacuum Flask 32oz - Max Edition,Home & Kitchen,Hydration,12.96,43.15
+PRD-1179,Wide-Mouth Vacuum Flask 32oz - Elite Edition,Home & Kitchen,Hydration,13.92,46.34
+PRD-1180,Wide-Mouth Vacuum Flask 32oz - Ultra Edition,Home & Kitchen,Hydration,14.88,49.54
+PRD-1181,Adjustable Cast Iron Kettlebell,Fitness & Outdoors,Strength,52.0,135.0
+PRD-1182,Adjustable Cast Iron Kettlebell - Ultra Edition,Fitness & Outdoors,Strength,56.16,145.8
+PRD-1183,Adjustable Cast Iron Kettlebell - Classic Edition,Fitness & Outdoors,Strength,60.32,156.6
+PRD-1184,Adjustable Cast Iron Kettlebell - Prime Edition,Fitness & Outdoors,Strength,64.48,167.4
+PRD-1185,Hex Rubber Dumbbell Pair 25lb,Fitness & Outdoors,Strength,38.0,89.99
+PRD-1186,Hex Rubber Dumbbell Pair 25lb - Prime Edition,Fitness & Outdoors,Strength,41.04,97.19
+PRD-1187,Hex Rubber Dumbbell Pair 25lb - Max Edition,Fitness & Outdoors,Strength,44.08,104.39
+PRD-1188,Hex Rubber Dumbbell Pair 25lb - Elite Edition,Fitness & Outdoors,Strength,47.12,111.59
+PRD-1189,Heavy Duty Pull-Up Assistance Bands,Fitness & Outdoors,Strength,11.0,32.99
+PRD-1190,Heavy Duty Pull-Up Assistance Bands - Elite Edition,Fitness & Outdoors,Strength,11.88,35.63
+PRD-1191,Heavy Duty Pull-Up Assistance Bands - Ultra Edition,Fitness & Outdoors,Strength,12.76,38.27
+PRD-1192,Heavy Duty Pull-Up Assistance Bands - Classic Edition,Fitness & Outdoors,Strength,13.64,40.91
+PRD-1193,Weighted Training Vest 20lb,Fitness & Outdoors,Strength,29.0,79.99
+PRD-1194,Weighted Training Vest 20lb - Classic Edition,Fitness & Outdoors,Strength,31.32,86.39
+PRD-1195,Weighted Training Vest 20lb - Prime Edition,Fitness & Outdoors,Strength,33.64,92.79
+PRD-1196,Weighted Training Vest 20lb - Max Edition,Fitness & Outdoors,Strength,35.96,99.19
+PRD-1197,High-Density Vibrating Foam Roller,Fitness & Outdoors,Recovery,25.0,69.99
+PRD-1198,High-Density Vibrating Foam Roller - Max Edition,Fitness & Outdoors,Recovery,27.0,75.59
+PRD-1199,High-Density Vibrating Foam Roller - Elite Edition,Fitness & Outdoors,Recovery,29.0,81.19
+PRD-1200,High-Density Vibrating Foam Roller - Ultra Edition,Fitness & Outdoors,Recovery,31.0,86.79
+PRD-1201,Deep Tissue Percussion Massager,Fitness & Outdoors,Recovery,48.0,139.99
+PRD-1202,Deep Tissue Percussion Massager - Ultra Edition,Fitness & Outdoors,Recovery,51.84,151.19
+PRD-1203,Deep Tissue Percussion Massager - Classic Edition,Fitness & Outdoors,Recovery,55.68,162.39
+PRD-1204,Deep Tissue Percussion Massager - Prime Edition,Fitness & Outdoors,Recovery,59.52,173.59
+PRD-1205,6mm Eco-Friendly TPE Yoga Mat,Fitness & Outdoors,Recovery,14.0,44.0
+PRD-1206,6mm Eco-Friendly TPE Yoga Mat - Prime Edition,Fitness & Outdoors,Recovery,15.12,47.52
+PRD-1207,6mm Eco-Friendly TPE Yoga Mat - Max Edition,Fitness & Outdoors,Recovery,16.24,51.04
+PRD-1208,6mm Eco-Friendly TPE Yoga Mat - Elite Edition,Fitness & Outdoors,Recovery,17.36,54.56
+PRD-1209,Ultralight Backpacking Tent 2P,Fitness & Outdoors,Camping,88.0,219.99
+PRD-1210,Ultralight Backpacking Tent 2P - Elite Edition,Fitness & Outdoors,Camping,95.04,237.59
+PRD-1211,Ultralight Backpacking Tent 2P - Ultra Edition,Fitness & Outdoors,Camping,102.08,255.19
+PRD-1212,Ultralight Backpacking Tent 2P - Classic Edition,Fitness & Outdoors,Camping,109.12,272.79
+PRD-1213,Insulated Sleeping Pad,Fitness & Outdoors,Camping,36.0,94.99
+PRD-1214,Insulated Sleeping Pad - Classic Edition,Fitness & Outdoors,Camping,38.88,102.59
+PRD-1215,Insulated Sleeping Pad - Prime Edition,Uncategorized,Camping,41.76,110.19
+PRD-1216,Insulated Sleeping Pad - Max Edition,Fitness & Outdoors,Camping,44.64,117.79
+PRD-1217,Rechargeable LED Headlamp,Fitness & Outdoors,Camping,12.0,34.99
+PRD-1218,Rechargeable LED Headlamp - Max Edition,Fitness & Outdoors,Camping,12.96,37.79
+PRD-1219,Rechargeable LED Headlamp - Elite Edition,Fitness & Outdoors,Camping,13.92,40.59
+PRD-1220,Rechargeable LED Headlamp - Ultra Edition,Fitness & Outdoors,Camping,14.88,43.39

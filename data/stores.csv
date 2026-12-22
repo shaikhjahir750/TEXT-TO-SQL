@@ -1,0 +1,26 @@
+store_id,store_name,city,state,country,store_type
+STR-001,New York Retail Flagship #1,New York,NY,USA,Physical
+STR-002,Los Angeles Retail Flagship #2,Los Angeles,CA,USA,Physical
+STR-003,Chicago Retail Flagship #3,Chicago,IL,USA,Physical
+STR-004,Houston Retail Flagship #4,Houston,TX,USA,Physical
+STR-005,Phoenix Retail Flagship #5,Phoenix,AZ,USA,Physical
+STR-006,Philadelphia Retail Flagship #6,Philadelphia,PA,USA,Physical
+STR-007,San Antonio Retail Flagship #7,San Antonio,TX,USA,Physical
+STR-008,San Diego Retail Flagship #8,San Diego,CA,USA,Physical
+STR-009,Dallas Retail Flagship #9,Dallas,TX,USA,Physical
+STR-010,San Jose Retail Flagship #10,San Jose,CA,USA,Physical
+STR-011,Austin Fulfillment Center #11,Austin,TX,USA,Online Hub
+STR-012,Seattle Fulfillment Center #12,Seattle,WA,USA,Online Hub
+STR-013,Denver Retail Flagship #13,Denver,CO,USA,Physical
+STR-014,Boston Retail Flagship #14,Boston,MA,USA,Physical
+STR-015,Nashville Retail Flagship #15,Nashville,TN,USA,Physical
+STR-016,Atlanta Retail Flagship #16,Atlanta,GA,USA,Physical
+STR-017,Miami Retail Flagship #17,Miami,FL,USA,Physical
+STR-018,Portland Retail Flagship #18,Portland,OR,USA,Physical
+STR-019,Las Vegas Retail Flagship #19,Las Vegas,NV,USA,Physical
+STR-020,Detroit Retail Flagship #20,Detroit,MI,USA,Physical
+STR-021,Memphis Fulfillment Center #21,Memphis,TN,USA,Online Hub
+STR-022,Louisville Fulfillment Center #22,Louisville,KY,USA,Online Hub
+STR-023,Charlotte Retail Flagship #23,Charlotte,NC,USA,Physical
+STR-024,Minneapolis Retail Flagship #24,Minneapolis,MN,USA,Physical
+STR-025,Orlando Retail Flagship #25,Orlando,FL,USA,Physical

@@ -1,40 +1,63 @@
-from pathlib import Path
+from __future__ import annotations
 
+from pathlib import Path
 import duckdb
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "ecommerce.duckdb"
+DATA_DIR = PROJECT_ROOT / "data"
+DEFAULT_DB_PATH = DATA_DIR / "ecommerce.duckdb"
+
+CLEAN_CSV_FILES: dict[str, str] = {
+    "dim_customers": "customers.csv",
+    "dim_products": "products.csv",
+    "dim_stores": "stores.csv",
+    "dim_date": "dates.csv",
+    "fact_orders": "orders.csv",
+}
 
 SCHEMA_CATALOG: dict[str, str] = {
     "fact_orders": """
     TABLE fact_orders (
-        order_id VARCHAR PRIMARY KEY,
+        order_line_id VARCHAR PRIMARY KEY,
+        order_id VARCHAR,
         customer_id VARCHAR,       -- FK -> dim_customers.customer_id
         product_id VARCHAR,        -- FK -> dim_products.product_id
+        store_id VARCHAR,          -- FK -> dim_stores.store_id
         order_date DATE,           -- FK -> dim_date.full_date
-        order_status VARCHAR,      -- Values: 'Delivered', 'Shipped', 'Cancelled', 'Returned'
+        order_status VARCHAR,      -- Values: 'Delivered', 'Shipped', 'Cancelled', 'Returned', 'Pending'
         quantity INTEGER,
         unit_price DECIMAL(10,2),
         discount_amount DECIMAL(10,2),
-        net_revenue DECIMAL(10,2)  -- (quantity * unit_price) - discount_amount
+        net_revenue DECIMAL(10,2)  -- GREATEST((quantity * unit_price) - discount_amount, 0)
     );""",
     "dim_customers": """
     TABLE dim_customers (
         customer_id VARCHAR PRIMARY KEY,
         customer_name VARCHAR,
-        segment VARCHAR,           -- Values: 'Consumer', 'Corporate', 'Home Office'
+        email VARCHAR,
         city VARCHAR,
         state VARCHAR,
+        country VARCHAR,
         signup_date DATE
     );""",
     "dim_products": """
     TABLE dim_products (
         product_id VARCHAR PRIMARY KEY,
         product_name VARCHAR,
-        category VARCHAR,          -- Values: 'Electronics', 'Apparel', 'Home & Kitchen', 'Books'
+        category VARCHAR,          -- Values: 'Electronics', 'Apparel', 'Home & Kitchen', 'Fitness & Outdoors', 'Books'
         sub_category VARCHAR,
-        unit_cost DECIMAL(10,2)
+        unit_cost DECIMAL(10,2),
+        unit_price DECIMAL(10,2)
+    );""",
+    "dim_stores": """
+    TABLE dim_stores (
+        store_id VARCHAR PRIMARY KEY,
+        store_name VARCHAR,
+        city VARCHAR,
+        state VARCHAR,
+        country VARCHAR,
+        store_type VARCHAR         -- Values: 'Physical', 'Online Hub'
     );""",
     "dim_date": """
     TABLE dim_date (
@@ -48,12 +71,19 @@ SCHEMA_CATALOG: dict[str, str] = {
 }
 
 DDL_STATEMENTS = """
+DROP TABLE IF EXISTS fact_orders;
+DROP TABLE IF EXISTS dim_customers;
+DROP TABLE IF EXISTS dim_products;
+DROP TABLE IF EXISTS dim_stores;
+DROP TABLE IF EXISTS dim_date;
+
 CREATE TABLE dim_customers (
     customer_id VARCHAR PRIMARY KEY,
     customer_name VARCHAR,
-    segment VARCHAR,
+    email VARCHAR,
     city VARCHAR,
     state VARCHAR,
+    country VARCHAR,
     signup_date DATE
 );
 CREATE TABLE dim_products (
@@ -61,7 +91,16 @@ CREATE TABLE dim_products (
     product_name VARCHAR,
     category VARCHAR,
     sub_category VARCHAR,
-    unit_cost DECIMAL(10,2)
+    unit_cost DECIMAL(10,2),
+    unit_price DECIMAL(10,2)
+);
+CREATE TABLE dim_stores (
+    store_id VARCHAR PRIMARY KEY,
+    store_name VARCHAR,
+    city VARCHAR,
+    state VARCHAR,
+    country VARCHAR,
+    store_type VARCHAR
 );
 CREATE TABLE dim_date (
     full_date DATE PRIMARY KEY,
@@ -72,9 +111,11 @@ CREATE TABLE dim_date (
     is_weekend BOOLEAN
 );
 CREATE TABLE fact_orders (
-    order_id VARCHAR PRIMARY KEY,
+    order_line_id VARCHAR PRIMARY KEY,
+    order_id VARCHAR,
     customer_id VARCHAR,
     product_id VARCHAR,
+    store_id VARCHAR,
     order_date DATE,
     order_status VARCHAR,
     quantity INTEGER,
@@ -84,41 +125,24 @@ CREATE TABLE fact_orders (
 );
 """
 
-SEED_STATEMENTS = """
-INSERT INTO dim_customers VALUES
-    ('C001', 'Aarav Kulkarni', 'Corporate', 'Pune', 'Maharashtra', '2025-02-10'),
-    ('C002', 'Sneha Deshmukh', 'Consumer', 'Mumbai', 'Maharashtra', '2025-04-15'),
-    ('C003', 'Rohan Verma', 'Home Office', 'Bengaluru', 'Karnataka', '2025-06-01'),
-    ('C004', 'Priya Nair', 'Consumer', 'Hyderabad', 'Telangana', '2025-08-20');
 
-INSERT INTO dim_products VALUES
-    ('P001', 'Noise-Cancelling Headphones', 'Electronics', 'Audio', 4500.00),
-    ('P002', 'Mechanical Keyboard', 'Electronics', 'Peripherals', 3200.00),
-    ('P003', 'Ergonomic Desk Lamp', 'Home & Kitchen', 'Lighting', 1100.00),
-    ('P004', 'System Design Handbook', 'Books', 'Tech', 650.00);
-
-INSERT INTO dim_date VALUES
-    ('2026-10-05', 2026, 'Q4', 10, 'October', FALSE),
-    ('2026-10-18', 2026, 'Q4', 10, 'October', TRUE),
-    ('2026-11-02', 2026, 'Q4', 11, 'November', FALSE),
-    ('2026-11-21', 2026, 'Q4', 11, 'November', TRUE),
-    ('2026-12-04', 2026, 'Q4', 12, 'December', FALSE);
-
-INSERT INTO fact_orders VALUES
-    ('ORD-101', 'C001', 'P001', '2026-10-05', 'Delivered', 2, 7500.00, 1000.00, 14000.00),
-    ('ORD-102', 'C002', 'P002', '2026-10-18', 'Delivered', 1, 5200.00, 200.00, 5000.00),
-    ('ORD-103', 'C001', 'P002', '2026-11-02', 'Delivered', 3, 5200.00, 600.00, 15000.00),
-    ('ORD-104', 'C003', 'P003', '2026-11-21', 'Returned', 2, 2000.00, 0.00, 4000.00),
-    ('ORD-105', 'C004', 'P004', '2026-12-04', 'Delivered', 4, 1200.00, 300.00, 4500.00),
-    ('ORD-106', 'C002', 'P001', '2026-12-04', 'Cancelled', 1, 7500.00, 0.00, 7500.00);
-"""
+def _resolve_csv_path(filename: str, source_dir: Path | str = DATA_DIR) -> Path:
+    base = Path(source_dir)
+    candidates = [base / filename, PROJECT_ROOT / filename, Path.cwd() / filename]
+    for path in candidates:
+        if path.exists():
+            return path
+    raise FileNotFoundError(
+        f"Could not locate {filename} in {[str(p) for p in candidates]}"
+    )
 
 
 def create_database(
     db_path: Path | str = DEFAULT_DB_PATH,
+    source_dir: Path | str = DATA_DIR,
     overwrite: bool = False,
 ) -> Path:
-    """Creates and seeds the persistent DuckDB e-commerce database file."""
+    """Creates and loads the persistent DuckDB star-schema database from the clean CSV files."""
     target_path = Path(db_path)
     target_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -126,17 +150,17 @@ def create_database(
         target_path.unlink()
 
     with duckdb.connect(str(target_path)) as conn:
-        existing_tables = {
-            row[0]
-            for row in conn.execute("SHOW TABLES").fetchall()
-        }
-        expected_tables = set(SCHEMA_CATALOG.keys())
+        existing_tables = {row[0] for row in conn.execute("SHOW TABLES").fetchall()}
+        expected_tables = set(CLEAN_CSV_FILES.keys())
 
-        if not expected_tables.issubset(existing_tables):
-            for table in expected_tables & existing_tables:
-                conn.execute(f"DROP TABLE IF EXISTS {table}")
+        if overwrite or not expected_tables.issubset(existing_tables):
             conn.execute(DDL_STATEMENTS)
-            conn.execute(SEED_STATEMENTS)
+            for table_name, csv_name in CLEAN_CSV_FILES.items():
+                csv_path = _resolve_csv_path(csv_name, source_dir=source_dir)
+                df = pd.read_csv(csv_path)
+                conn.register(f"df_{table_name}", df)
+                conn.execute(f"INSERT INTO {table_name} SELECT * FROM df_{table_name}")
+                conn.unregister(f"df_{table_name}")
 
     return target_path
 
@@ -145,16 +169,18 @@ def get_connection(
     db_path: Path | str = DEFAULT_DB_PATH,
     read_only: bool = True,
 ) -> duckdb.DuckDBPyConnection:
-    """Returns a DuckDB connection to the persistent database, creating it if needed."""
-    target_path = create_database(db_path=db_path, overwrite=False)
+    """Returns a DuckDB connection, creating the database from clean CSVs if missing."""
+    target_path = Path(db_path)
+    if not target_path.exists():
+        create_database(db_path=target_path, overwrite=False)
     return duckdb.connect(str(target_path), read_only=read_only)
 
 
 def preview_tables(db_path: Path | str = DEFAULT_DB_PATH) -> dict[str, pd.DataFrame]:
-    """Loads all schema tables as pandas DataFrames for inspection."""
+    """Loads a sample of all schema tables as pandas DataFrames for inspection."""
     with get_connection(db_path=db_path, read_only=True) as conn:
         return {
-            table_name: conn.execute(f"SELECT * FROM {table_name}").df()
+            table_name: conn.execute(f"SELECT * FROM {table_name} LIMIT 10").df()
             for table_name in SCHEMA_CATALOG
         }
 
@@ -162,6 +188,7 @@ def preview_tables(db_path: Path | str = DEFAULT_DB_PATH) -> dict[str, pd.DataFr
 if __name__ == "__main__":
     created_path = create_database(overwrite=True)
     print(f"Created DuckDB database at: {created_path}")
-    for table_name, df in preview_tables(created_path).items():
-        print(f"\n--- {table_name} ({len(df)} rows) ---")
-        print(df.to_string(index=False))
+    with duckdb.connect(str(created_path), read_only=True) as conn:
+        for table_name in CLEAN_CSV_FILES:
+            cnt = conn.execute(f"SELECT COUNT(*) FROM {table_name}").fetchone()[0]
+            print(f"  {table_name}: {cnt} rows")
