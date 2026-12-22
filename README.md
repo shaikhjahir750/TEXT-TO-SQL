@@ -12,6 +12,7 @@ An agentic Text-to-SQL assistant built with **LangGraph**, **Groq + Google Gemin
 - **Sliding-Window Memory (`update_memory_node`):** Keeps the last 6 turns in a sliding window (`MemorySaver`) to support multi-step follow-up questions with zero extra summarization latency.
 - **Modular Persistent DuckDB (`SqlAgent/database.py`):** Stores and queries a local `data/ecommerce.duckdb` file in read-only mode.
 - **LLM Observability (`SqlAgent/observability.py`):** Traces LangGraph nodes, LLM calls, session IDs, SQL validation outcomes, and retry scores via Langfuse (auto-disabled cleanly if keys are not set).
+- **FastAPI Backend & Upstash Redis Cache (`api/`):** Exposes `POST /query`, `GET /health`, and session/cache management endpoints with TTL caching (`600s` for `data_query`, `3600s` for `schema_help`) for standalone queries, automatically bypassing cache when session memory has active turns so follow-ups always run through `MemorySaver`.
 - **Clean Output (`pandas` + Text):** Displays SQL query results as formatted `pandas` tables and extracts clean Markdown text from LLM responses.
 
 ## Project Structure
@@ -23,6 +24,11 @@ TEXT-TO-SQL/
 │   ├── database.py      # Star Schema catalog, DDL/seed data, and DuckDB helpers
 │   ├── observability.py # Langfuse tracing, session metadata, and SQL scores
 │   └── agent.py         # LangGraph Text-to-SQL workflow and CLI runner
+├── api/
+│   ├── __init__.py      # API package marker
+│   ├── cache.py         # Upstash Redis REST cache client with schema fingerprint & TTLs
+│   ├── schemas.py       # FastAPI Pydantic request/response models
+│   └── main.py          # FastAPI app (/query, /health, /sessions/{id}/memory, /cache)
 ├── evals/
 │   ├── __init__.py      # Eval package marker
 │   ├── dataset.json     # 36-query benchmark dataset
@@ -71,6 +77,12 @@ TEXT-TO-SQL/
    LANGFUSE_PUBLIC_KEY=pk-lf-...
    LANGFUSE_SECRET_KEY=sk-lf-...
    LANGFUSE_BASE_URL=https://cloud.langfuse.com
+
+   # Optional: Upstash Redis Cache (FastAPI backend)
+   UPSTASH_REDIS_REST_URL=https://...upstash.io
+   UPSTASH_REDIS_REST_TOKEN=...
+   REDIS_DATA_QUERY_TTL_SECONDS=600
+   REDIS_SCHEMA_HELP_TTL_SECONDS=3600
    ```
 
 4. **Create and preview the local DuckDB database:**
@@ -91,6 +103,18 @@ Type any question (including follow-ups like *"Now show only Electronics"*) at t
 ```powershell
 python SqlAgent/agent.py "What is the total net revenue and distinct order count by store type for Delivered orders?"
 ```
+
+### FastAPI Backend + Upstash Redis Cache
+Start the API server:
+```powershell
+uvicorn api.main:app --reload
+```
+Endpoints:
+- `GET /health` — DuckDB, Langfuse, and Upstash Redis status
+- `POST /query` — Run a query (`{"question": "...", "thread_id": "my-session"}`); caches standalone queries with TTL (`600s` `data_query` / `3600s` `schema_help`) and syncs cache hits into session memory so follow-ups with the same `thread_id` always route through LangGraph memory
+- `GET /sessions/{thread_id}/memory` — Inspect the 6-turn sliding window for a session
+- `DELETE /sessions/{thread_id}` — Clear a session's memory
+- `DELETE /cache` — Clear all `t2sql:*` keys in Upstash Redis
 
 ### Example Queries
 - **Data queries:**

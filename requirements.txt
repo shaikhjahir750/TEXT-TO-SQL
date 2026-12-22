@@ -18,4 +18,5 @@ pandas
 # Optional: API or Web UI (keep what you use)
 fastapi
 uvicorn
+httpx
 streamlit

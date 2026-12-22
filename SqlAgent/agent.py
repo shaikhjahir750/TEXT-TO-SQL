@@ -672,6 +672,45 @@ def invoke_with_metrics(
         _RUN_METRICS.reset(token)
 
 
+def get_session_turns(app: Any, thread_id: str) -> list[dict[str, Any]]:
+    """Returns the persisted sliding-window turns for a given thread_id."""
+    snapshot = app.get_state({"configurable": {"thread_id": thread_id}})
+    values = snapshot.values if snapshot else {}
+    return list(values.get("recent_turns") or [])
+
+
+def sync_turn_to_memory(
+    app: Any,
+    thread_id: str,
+    question: str,
+    intent: Optional[str],
+    validated_sql: Optional[str],
+    final_answer: Optional[str],
+) -> list[dict[str, Any]]:
+    """Appends a turn (e.g. from Redis cache) into LangGraph MemorySaver so follow-ups work."""
+    turns = get_session_turns(app, thread_id)
+    turns.append({
+        "question": question,
+        "intent": intent,
+        "validated_sql": validated_sql,
+        "answer": final_answer,
+    })
+    bounded = turns[-MEMORY_WINDOW_SIZE:]
+    app.update_state(
+        {"configurable": {"thread_id": thread_id}},
+        {"recent_turns": bounded},
+    )
+    return bounded
+
+
+def clear_session_memory(app: Any, thread_id: str) -> None:
+    """Clears stored sliding-window turns for a given thread_id."""
+    app.update_state(
+        {"configurable": {"thread_id": thread_id}},
+        {"recent_turns": []},
+    )
+
+
 def run_query(
     app: Any,
     question: str,
