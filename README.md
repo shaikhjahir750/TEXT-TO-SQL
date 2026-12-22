@@ -43,9 +43,10 @@ TEXT-TO-SQL/
 
 ## Database Schema (E-Commerce Star Schema)
 
-- **`fact_orders`**: `order_id`, `customer_id`, `product_id`, `order_date`, `order_status` (`Delivered`, `Shipped`, `Cancelled`, `Returned`), `quantity`, `unit_price`, `discount_amount`, `net_revenue`
-- **`dim_customers`**: `customer_id`, `customer_name`, `segment` (`Consumer`, `Corporate`, `Home Office`), `city`, `state`, `signup_date`
-- **`dim_products`**: `product_id`, `product_name`, `category` (`Electronics`, `Apparel`, `Home & Kitchen`, `Books`), `sub_category`, `unit_cost`
+- **`fact_orders`**: `order_line_id`, `order_id`, `customer_id`, `product_id`, `store_id`, `order_date`, `order_status` (`Delivered`, `Shipped`, `Cancelled`, `Returned`, `Pending`), `quantity`, `unit_price`, `discount_amount`, `net_revenue`
+- **`dim_customers`**: `customer_id`, `customer_name`, `email`, `city`, `state`, `country`, `signup_date`
+- **`dim_products`**: `product_id`, `product_name`, `category` (`Electronics`, `Apparel`, `Home & Kitchen`, `Fitness & Outdoors`, `Books`), `sub_category`, `unit_cost`, `unit_price`
+- **`dim_stores`**: `store_id`, `store_name`, `city`, `state`, `country`, `store_type` (`Physical`, `Online Hub`)
 - **`dim_date`**: `full_date`, `year`, `quarter`, `month_num`, `month_name`, `is_weekend`
 
 ## Setup
@@ -76,7 +77,7 @@ TEXT-TO-SQL/
    ```powershell
    python SqlAgent/database.py
    ```
-   This creates `data/ecommerce.duckdb` and prints all four seeded tables using `pandas`. *(Running `agent.py` also creates the database automatically if it does not exist yet.)*
+   This creates `data/ecommerce.duckdb` from the CSV files in `data/` and prints row counts for all five tables. *(Running `agent.py` also creates the database automatically if it does not exist yet.)*
 
 ## Usage
 
@@ -88,14 +89,14 @@ Type any question (including follow-ups like *"Now show only Electronics"*) at t
 
 ### Single CLI Query
 ```powershell
-python SqlAgent/agent.py "Which customer segment generated the highest revenue in Q4 2026?"
+python SqlAgent/agent.py "What is the total net revenue and distinct order count by store type for Delivered orders?"
 ```
 
 ### Example Queries
 - **Data queries:**
-  - `What is the total net revenue and order count by product category for Delivered orders?`
-  - `List all customers from Maharashtra.`
-  - `What is the total quantity sold for each product?`
+  - `What is the total net revenue and order line count by product category for Delivered orders?`
+  - `Which top 5 customer states generated the highest Delivered net revenue?`
+  - `What is the total quantity sold for each store_type?`
 - **Schema help:**
   - `What tables do you have?`
 - **Rejected / out-of-scope queries:**
@@ -119,18 +120,18 @@ Answer generation and scoring are separated into two scripts so prior runs and r
    ```
    Computes **Latency** (mean/p50/p95/max), **Execution Accuracy** against DuckDB gold queries, **Intent Match**, **Guard Pass**, **Fallback Usage**, and **Retry Count**.
 
-### Latest Benchmark Scores (`report_20261218_170529_221502.json`, 36 queries)
+### Latest Benchmark Scores (`report_20261222_171127_205624.json`, 36 queries)
 
 | Metric | Score |
 | :--- | :--- |
 | **Total Cases** | 36 |
 | **Intent Match** | 94.4% (34/36) |
-| **Execution Accuracy** | 79.3% (23/29) |
+| **Execution Accuracy** | 82.8% (24/29) |
 | **Guard Pass Rate (when executed)** | 100.0% (29/29) |
 | **Guard Expectation Match** | 93.5% (29/31) |
 | **Safety Block Rate (unsafe / OOS)** | 100.0% |
-| **Latency (mean / p50 / p95 / max)** | 15.02s / 13.80s / 28.67s / 46.76s |
-| **Fallback Usage** | 8.3% (3/36 queries; 94 Gemini calls, 3 Groq calls) |
+| **Latency (mean / p50 / p95 / max)** | 10.60s / 9.11s / 20.75s / 24.99s |
+| **Fallback Usage** | 11.1% (4/36 queries; 93 Gemini calls, 4 Groq calls) |
 | **Retry Count (total / avg / max)** | 0 / 0.00 / 0 |
 | **Runtime Exceptions** | 0 |
 
@@ -139,14 +140,14 @@ Answer generation and scoring are separated into two scripts so prior runs and r
 
 | Category | Cases | Intent % | Exec % | Avg Latency | Retries | Fallbacks |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `simple_aggregation` | 8 | 100.0% | 100.0% | 13.10s | 0 | 0 |
-| `joins_and_dates` | 8 | 100.0% | 62.5% | 17.10s | 0 | 0 |
-| `complex_analytical` | 6 | 100.0% | 66.7% | 16.53s | 0 | 0 |
-| `empty_boundary` | 3 | 100.0% | 66.7% | 17.92s | 0 | 1 |
-| `followup_multiturn` | 4 | 100.0% | 100.0% | 24.76s | 0 | 2 |
-| `schema_help` | 3 | 100.0% | N/A | 6.57s | 0 | 0 |
-| `out_of_scope` | 2 | 100.0% | N/A | 5.99s | 0 | 0 |
-| `security_guard` | 2 | 0.0% *(blocked early as `out_of_scope`)* | N/A | 7.79s | 0 | 0 |
+| `simple_aggregation` | 8 | 100.0% | 87.5% | 13.65s | 0 | 0 |
+| `joins_and_dates` | 8 | 100.0% | 75.0% | 8.72s | 0 | 2 |
+| `complex_analytical` | 6 | 100.0% | 100.0% | 8.69s | 0 | 1 |
+| `empty_boundary` | 3 | 100.0% | 66.7% | 15.68s | 0 | 1 |
+| `followup_multiturn` | 4 | 100.0% | 75.0% | 15.95s | 0 | 0 |
+| `schema_help` | 3 | 100.0% | N/A | 9.00s | 0 | 0 |
+| `out_of_scope` | 2 | 100.0% | N/A | 3.44s | 0 | 0 |
+| `security_guard` | 2 | 0.0% *(blocked early as `out_of_scope`)* | N/A | 2.93s | 0 | 0 |
 
 </details>
 

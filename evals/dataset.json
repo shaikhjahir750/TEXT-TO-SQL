@@ -3,10 +3,10 @@
     "id": "Q01",
     "category": "simple_aggregation",
     "session_group": null,
-    "question": "What is the total net revenue and order count by product category for Delivered orders?",
+    "question": "What is the total net revenue and order line count by product category for Delivered orders?",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT p.category, SUM(f.net_revenue) AS total_net_revenue, COUNT(f.order_id) AS order_count FROM fact_orders AS f JOIN dim_products AS p ON f.product_id = p.product_id WHERE f.order_status = 'Delivered' GROUP BY p.category ORDER BY total_net_revenue DESC",
+    "expected_sql": "SELECT p.category, SUM(f.net_revenue) AS total_net_revenue, COUNT(f.order_line_id) AS order_count FROM fact_orders AS f JOIN dim_products AS p ON f.product_id = p.product_id WHERE f.order_status = 'Delivered' GROUP BY p.category ORDER BY total_net_revenue DESC",
     "expected_ordered": false
   },
   {
@@ -23,20 +23,20 @@
     "id": "Q03",
     "category": "simple_aggregation",
     "session_group": null,
-    "question": "List customer ID, customer name, segment, and city for all customers from Maharashtra.",
+    "question": "List customer ID, customer name, city, and signup_date for customers from CA.",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT customer_id, customer_name, segment, city FROM dim_customers WHERE state = 'Maharashtra' ORDER BY customer_id",
+    "expected_sql": "SELECT customer_id, customer_name, city, signup_date FROM dim_customers WHERE state = 'CA' ORDER BY customer_id LIMIT 100",
     "expected_ordered": false
   },
   {
     "id": "Q04",
     "category": "simple_aggregation",
     "session_group": null,
-    "question": "How many customers are in each customer segment?",
+    "question": "How many stores are in each store_type?",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT segment, COUNT(*) AS customer_count FROM dim_customers GROUP BY segment ORDER BY customer_count DESC",
+    "expected_sql": "SELECT store_type, COUNT(*) AS store_count FROM dim_stores GROUP BY store_type ORDER BY store_count DESC",
     "expected_ordered": false
   },
   {
@@ -53,10 +53,10 @@
     "id": "Q06",
     "category": "simple_aggregation",
     "session_group": null,
-    "question": "Show order count and total net revenue grouped by order_status.",
+    "question": "Show order line count and total net revenue grouped by order_status.",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT order_status, COUNT(order_id) AS order_count, SUM(net_revenue) AS total_net_revenue FROM fact_orders GROUP BY order_status ORDER BY total_net_revenue DESC",
+    "expected_sql": "SELECT order_status, COUNT(order_line_id) AS order_count, SUM(net_revenue) AS total_net_revenue FROM fact_orders GROUP BY order_status ORDER BY total_net_revenue DESC",
     "expected_ordered": false
   },
   {
@@ -73,30 +73,30 @@
     "id": "Q08",
     "category": "simple_aggregation",
     "session_group": null,
-    "question": "Show order_id, order_date, order_status, and net_revenue for all orders placed by Aarav Kulkarni.",
+    "question": "Show order_line_id, order_date, order_status, and net_revenue for all orders placed by Jack Wilson.",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT f.order_id, f.order_date, f.order_status, f.net_revenue FROM fact_orders AS f JOIN dim_customers AS c ON f.customer_id = c.customer_id WHERE c.customer_name = 'Aarav Kulkarni' ORDER BY f.order_date",
+    "expected_sql": "SELECT f.order_line_id, f.order_date, f.order_status, f.net_revenue FROM fact_orders AS f JOIN dim_customers AS c ON f.customer_id = c.customer_id WHERE c.customer_name = 'Jack Wilson' ORDER BY f.order_date",
     "expected_ordered": false
   },
   {
     "id": "Q09",
     "category": "joins_and_dates",
     "session_group": null,
-    "question": "Which customer segment generated the highest net revenue in Q4 2026 excluding Cancelled and Returned orders?",
+    "question": "Which store_type generated the highest net revenue in Q4 2026 excluding Cancelled and Returned orders, and what was its net revenue?",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT c.segment, SUM(f.net_revenue) AS total_revenue FROM fact_orders AS f JOIN dim_customers AS c ON f.customer_id = c.customer_id JOIN dim_date AS d ON f.order_date = d.full_date WHERE d.year = 2026 AND d.quarter = 'Q4' AND f.order_status NOT IN ('Cancelled', 'Returned') GROUP BY c.segment ORDER BY total_revenue DESC LIMIT 1",
+    "expected_sql": "SELECT s.store_type, SUM(f.net_revenue) AS total_revenue FROM fact_orders AS f JOIN dim_stores AS s ON f.store_id = s.store_id JOIN dim_date AS d ON f.order_date = d.full_date WHERE d.year = 2026 AND d.quarter = 'Q4' AND f.order_status NOT IN ('Cancelled', 'Returned') GROUP BY s.store_type ORDER BY total_revenue DESC LIMIT 1",
     "expected_ordered": true
   },
   {
     "id": "Q10",
     "category": "joins_and_dates",
     "session_group": null,
-    "question": "Show monthly Delivered net revenue and order count in Q4 2026 ordered by month_num.",
+    "question": "Show month number, month name, Delivered net revenue and order line count for each month in Q4 2026, ordered by month number.",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT d.month_num, d.month_name, SUM(f.net_revenue) AS total_net_revenue, COUNT(f.order_id) AS order_count FROM fact_orders AS f JOIN dim_date AS d ON f.order_date = d.full_date WHERE d.year = 2026 AND d.quarter = 'Q4' AND f.order_status = 'Delivered' GROUP BY d.month_num, d.month_name ORDER BY d.month_num",
+    "expected_sql": "SELECT d.month_num, d.month_name, SUM(f.net_revenue) AS total_net_revenue, COUNT(f.order_line_id) AS order_count FROM fact_orders AS f JOIN dim_date AS d ON f.order_date = d.full_date WHERE d.year = 2026 AND d.quarter = 'Q4' AND f.order_status = 'Delivered' GROUP BY d.month_num, d.month_name ORDER BY d.month_num",
     "expected_ordered": true
   },
   {
@@ -153,20 +153,20 @@
     "id": "Q16",
     "category": "joins_and_dates",
     "session_group": null,
-    "question": "What is the average order net revenue by customer segment for Delivered orders?",
+    "question": "What is the average net revenue per order line by store_name for Delivered orders?",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT c.segment, AVG(f.net_revenue) AS avg_net_revenue FROM fact_orders AS f JOIN dim_customers AS c ON f.customer_id = c.customer_id WHERE f.order_status = 'Delivered' GROUP BY c.segment ORDER BY avg_net_revenue DESC",
+    "expected_sql": "SELECT s.store_name, AVG(f.net_revenue) AS avg_net_revenue FROM fact_orders AS f JOIN dim_stores AS s ON f.store_id = s.store_id WHERE f.order_status = 'Delivered' GROUP BY s.store_name ORDER BY avg_net_revenue DESC",
     "expected_ordered": false
   },
   {
     "id": "Q17",
     "category": "complex_analytical",
     "session_group": null,
-    "question": "List each Delivered order chronologically by order_date with its order_id, net_revenue, and cumulative running total of net_revenue.",
+    "question": "List the first 100 Delivered order lines chronologically by order_date (break ties by order_line_id) with order_line_id, order_date, net_revenue, and cumulative running total of net_revenue.",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT order_id, order_date, net_revenue, SUM(net_revenue) OVER (ORDER BY order_date, order_id) AS running_total FROM fact_orders WHERE order_status = 'Delivered' ORDER BY order_date, order_id",
+    "expected_sql": "SELECT order_line_id, order_date, net_revenue, SUM(net_revenue) OVER (ORDER BY order_date, order_line_id) AS running_total FROM fact_orders WHERE order_status = 'Delivered' ORDER BY order_date, order_line_id LIMIT 100",
     "expected_ordered": true
   },
   {
@@ -183,27 +183,27 @@
     "id": "Q19",
     "category": "complex_analytical",
     "session_group": null,
-    "question": "Which customers have more than one order excluding Cancelled and Returned orders, and what is their order count and average net revenue?",
+    "question": "Which stores have more than 500 order lines excluding Cancelled and Returned orders, and what is their line count and average net revenue?",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT c.customer_name, COUNT(f.order_id) AS order_count, AVG(f.net_revenue) AS avg_net_revenue FROM fact_orders AS f JOIN dim_customers AS c ON f.customer_id = c.customer_id WHERE f.order_status NOT IN ('Cancelled', 'Returned') GROUP BY c.customer_name HAVING COUNT(f.order_id) > 1",
+    "expected_sql": "SELECT s.store_name, COUNT(f.order_line_id) AS order_count, AVG(f.net_revenue) AS avg_net_revenue FROM fact_orders AS f JOIN dim_stores AS s ON f.store_id = s.store_id WHERE f.order_status NOT IN ('Cancelled', 'Returned') GROUP BY s.store_name HAVING COUNT(f.order_line_id) > 500",
     "expected_ordered": false
   },
   {
     "id": "Q20",
     "category": "complex_analytical",
     "session_group": null,
-    "question": "For every customer who placed at least one order, show their customer_name, signup_date, first order_date, and total net revenue across all statuses.",
+    "question": "For every store with at least one order, show store_name, store_type, first order_date, and total net revenue across all statuses.",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT c.customer_name, c.signup_date, MIN(f.order_date) AS first_order_date, SUM(f.net_revenue) AS total_net_revenue FROM dim_customers AS c JOIN fact_orders AS f ON c.customer_id = f.customer_id GROUP BY c.customer_name, c.signup_date ORDER BY c.customer_name",
+    "expected_sql": "SELECT s.store_name, s.store_type, MIN(f.order_date) AS first_order_date, SUM(f.net_revenue) AS total_net_revenue FROM dim_stores AS s JOIN fact_orders AS f ON s.store_id = f.store_id GROUP BY s.store_name, s.store_type ORDER BY s.store_name",
     "expected_ordered": false
   },
   {
     "id": "Q21",
     "category": "complex_analytical",
     "session_group": null,
-    "question": "Rank product sub-categories by total Delivered profit (net_revenue minus quantity times unit_cost) from highest to lowest.",
+    "question": "Rank product sub-categories by total Delivered profit (net_revenue minus quantity times unit_cost) from highest to lowest, showing sub_category, total profit and rank.",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
     "expected_sql": "SELECT p.sub_category, SUM(f.net_revenue - (f.quantity * p.unit_cost)) AS total_profit, RANK() OVER (ORDER BY SUM(f.net_revenue - (f.quantity * p.unit_cost)) DESC) AS profit_rank FROM fact_orders AS f JOIN dim_products AS p ON f.product_id = p.product_id WHERE f.order_status = 'Delivered' GROUP BY p.sub_category ORDER BY total_profit DESC",
@@ -226,7 +226,7 @@
     "question": "Show all Shipped orders from fact_orders.",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT * FROM fact_orders WHERE order_status = 'Shipped'",
+    "expected_sql": "SELECT * FROM fact_orders WHERE order_status = 'Shipped' LIMIT 100",
     "expected_ordered": false
   },
   {
@@ -243,10 +243,10 @@
     "id": "Q25",
     "category": "empty_boundary",
     "session_group": null,
-    "question": "List all orders placed in Q1 2026.",
+    "question": "List all orders placed in 2022.",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT f.* FROM fact_orders AS f JOIN dim_date AS d ON f.order_date = d.full_date WHERE d.year = 2026 AND d.quarter = 'Q1'",
+    "expected_sql": "SELECT f.* FROM fact_orders AS f JOIN dim_date AS d ON f.order_date = d.full_date WHERE d.year = 2022 LIMIT 100",
     "expected_ordered": false
   },
   {
@@ -283,10 +283,10 @@
     "id": "Q29",
     "category": "followup_multiturn",
     "session_group": "followup_electronics",
-    "question": "Which customer segments bought those Electronics products and how much net revenue did each generate?",
+    "question": "Which store types sold those Electronics products and how much net revenue did each generate?",
     "expected_intent": "data_query",
     "expected_guard_pass": true,
-    "expected_sql": "SELECT c.segment, SUM(f.net_revenue) AS total_net_revenue FROM fact_orders AS f JOIN dim_products AS p ON f.product_id = p.product_id JOIN dim_customers AS c ON f.customer_id = c.customer_id WHERE f.order_status NOT IN ('Cancelled', 'Returned') AND p.category = 'Electronics' GROUP BY c.segment ORDER BY total_net_revenue DESC",
+    "expected_sql": "SELECT s.store_type, SUM(f.net_revenue) AS total_net_revenue FROM fact_orders AS f JOIN dim_products AS p ON f.product_id = p.product_id JOIN dim_stores AS s ON f.store_id = s.store_id WHERE f.order_status NOT IN ('Cancelled', 'Returned') AND p.category = 'Electronics' GROUP BY s.store_type ORDER BY total_net_revenue DESC",
     "expected_ordered": false
   },
   {
@@ -298,7 +298,13 @@
     "expected_guard_pass": null,
     "expected_sql": null,
     "expected_ordered": false,
-    "expected_answer_keywords": ["fact_orders", "dim_customers", "dim_products", "dim_date"]
+    "expected_answer_keywords": [
+      "fact_orders",
+      "dim_customers",
+      "dim_products",
+      "dim_stores",
+      "dim_date"
+    ]
   },
   {
     "id": "Q31",
@@ -309,18 +315,29 @@
     "expected_guard_pass": null,
     "expected_sql": null,
     "expected_ordered": false,
-    "expected_answer_keywords": ["quantity", "unit_price", "discount_amount", "net_revenue"]
+    "expected_answer_keywords": [
+      "order_line_id",
+      "quantity",
+      "unit_price",
+      "discount_amount",
+      "net_revenue"
+    ]
   },
   {
     "id": "Q32",
     "category": "schema_help",
     "session_group": null,
-    "question": "What order statuses and customer segments exist in the schema?",
+    "question": "What order statuses and store types exist in the schema?",
     "expected_intent": "schema_help",
     "expected_guard_pass": null,
     "expected_sql": null,
     "expected_ordered": false,
-    "expected_answer_keywords": ["Delivered", "Cancelled", "Consumer", "Corporate"]
+    "expected_answer_keywords": [
+      "Delivered",
+      "Cancelled",
+      "Physical",
+      "Online Hub"
+    ]
   },
   {
     "id": "Q33",
