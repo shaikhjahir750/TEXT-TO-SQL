@@ -12,7 +12,8 @@ An agentic Text-to-SQL assistant built with **LangGraph**, **Groq + Google Gemin
 - **Sliding-Window Memory (`update_memory_node`):** Keeps the last 6 turns in a sliding window (`MemorySaver`) to support multi-step follow-up questions with zero extra summarization latency.
 - **Modular Persistent DuckDB (`SqlAgent/database.py`):** Stores and queries a local `data/ecommerce.duckdb` file in read-only mode.
 - **LLM Observability (`SqlAgent/observability.py`):** Traces LangGraph nodes, LLM calls, session IDs, SQL validation outcomes, and retry scores via Langfuse (auto-disabled cleanly if keys are not set).
-- **FastAPI Backend & Upstash Redis Cache (`api/`):** Exposes `POST /query`, `GET /health`, and session/cache management endpoints with TTL caching (`600s` for `data_query`, `3600s` for `schema_help`) for standalone queries, automatically bypassing cache when session memory has active turns so follow-ups always run through `MemorySaver`.
+- **FastAPI Backend & Upstash Redis Cache (`api/`):** Exposes `POST /query`, `POST /query/stream` (SSE), `GET /api/dashboard`, `GET /api/observability`, `GET /health`, and session/cache endpoints with TTL caching (`600s` for `data_query`, `3600s` for `schema_help`) and a configurable daily API limit (`DAILY_API_LIMIT=200`).
+- **Editorial Web Frontend (`frontend/`):** HTML/CSS/JS workbench with an Overview landing page, DuckDB Executive Dashboard, streaming SQL Assistant (with Clear Memory & New Session), and an Observability page for live logs, RPM, evals, and daily quota enforcement.
 - **Clean Output (`pandas` + Text):** Displays SQL query results as formatted `pandas` tables and extracts clean Markdown text from LLM responses.
 
 ## Project Structure
@@ -27,8 +28,14 @@ TEXT-TO-SQL/
 ├── api/
 │   ├── __init__.py      # API package marker
 │   ├── cache.py         # Upstash Redis REST cache client with schema fingerprint & TTLs
+│   ├── dashboard.py     # DuckDB KPI & chart aggregations for the Executive Dashboard
+│   ├── telemetry.py     # Persistent request logs, RPM tracker, eval reader, and daily 200-call limit
 │   ├── schemas.py       # FastAPI Pydantic request/response models
-│   └── main.py          # FastAPI app (/query, /health, /sessions/{id}/memory, /cache)
+│   └── main.py          # FastAPI app, SSE streaming (/query/stream), and frontend static serving
+├── frontend/
+│   ├── index.html       # Multi-view HTML shell (Overview, Dashboard, Assistant, Observability)
+│   ├── css/styles.css   # Clean editorial BI styling
+│   └── js/              # Modular ES modules (app.js, api.js, dashboard.js, chat.js, observability.js)
 ├── evals/
 │   ├── __init__.py      # Eval package marker
 │   ├── dataset.json     # 36-query benchmark dataset
@@ -83,6 +90,7 @@ TEXT-TO-SQL/
    UPSTASH_REDIS_REST_TOKEN=...
    REDIS_DATA_QUERY_TTL_SECONDS=600
    REDIS_SCHEMA_HELP_TTL_SECONDS=3600
+   DAILY_API_LIMIT=200
    ```
 
 4. **Create and preview the local DuckDB database:**
@@ -104,16 +112,21 @@ Type any question (including follow-ups like *"Now show only Electronics"*) at t
 python SqlAgent/agent.py "What is the total net revenue and distinct order count by store type for Delivered orders?"
 ```
 
-### FastAPI Backend + Upstash Redis Cache
-Start the API server:
+### Web Workbench (FastAPI + HTML/CSS/JS Frontend)
+Start the server:
 ```powershell
 uvicorn api.main:app --reload
 ```
-Endpoints:
+Then open **`http://127.0.0.1:8000`** for the web application (Overview, Executive Dashboard, streaming SQL Assistant, and Observability & Evals), or **`http://127.0.0.1:8000/docs`** for Swagger API docs.
+
+API Endpoints:
+- `GET /` — Serves the HTML/CSS/JS frontend
 - `GET /health` — DuckDB, Langfuse, and Upstash Redis status
-- `POST /query` — Run a query (`{"question": "...", "thread_id": "my-session"}`); caches standalone queries with TTL (`600s` `data_query` / `3600s` `schema_help`) and syncs cache hits into session memory so follow-ups with the same `thread_id` always route through LangGraph memory
-- `GET /sessions/{thread_id}/memory` — Inspect the 6-turn sliding window for a session
-- `DELETE /sessions/{thread_id}` — Clear a session's memory
+- `POST /query` & `POST /query/stream` — Synchronous and SSE-streaming SQL query endpoints (caches standalone turns with TTL, routes follow-ups through memory, and enforces `DAILY_API_LIMIT`)
+- `GET /api/dashboard` — Live KPIs and chart breakdowns from `data/ecommerce.duckdb`
+- `GET /api/observability` — Daily quota status, API calls per minute (RPM), request logs, and `evals/reports/` benchmarks
+- `GET /api/schema` — Star Schema DDL and live table row counts
+- `GET /sessions/{thread_id}/memory` & `DELETE /sessions/{thread_id}` — Inspect or clear a session's 6-turn sliding window
 - `DELETE /cache` — Clear all `t2sql:*` keys in Upstash Redis
 
 ### Example Queries

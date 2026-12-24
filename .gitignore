@@ -24,6 +24,10 @@ __pycache__/
 evals/runs/
 evals/reports/
 
+# Runtime telemetry logs
+data/telemetry_log.json
+data/telemetry_log.tmp
+
 # OS & editor files
 .DS_Store
 Thumbs.db

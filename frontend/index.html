@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northstar Analytics — E-Commerce Text-to-SQL Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#overview" class="brand" data-nav="overview">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-text">
+          <strong>Northstar Analytics</strong>
+          <small>E-Commerce Text-to-SQL</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#overview" class="nav-link active" data-nav="overview">Overview</a>
+        <a href="#dashboard" class="nav-link" data-nav="dashboard">Dashboard</a>
+        <a href="#assistant" class="nav-link" data-nav="assistant">SQL Assistant</a>
+        <a href="#observability" class="nav-link" data-nav="observability">Observability</a>
+      </nav>
+
+      <div class="topbar-status">
+        <span id="health-pill" class="status-pill neutral">Checking system…</span>
+        <span id="quota-pill" class="status-pill neutral" title="Daily LLM API call limit">Quota: — / 200</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- 1. LANDING / OVERVIEW VIEW -->
+    <section id="view-overview" class="view active" aria-labelledby="overview-title">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <p class="eyebrow">Enterprise Analytics Workbench</p>
+          <h1 id="overview-title">Ask business questions in plain English. Get verified DuckDB SQL and instant answers.</h1>
+          <p class="lead">
+            Built for analysts and operations teams, this workspace pairs a read-only 5-table e-commerce Star Schema in DuckDB
+            with a guarded LangGraph SQL agent, 6-turn conversational follow-up memory, Upstash Redis caching, and Langfuse tracing.
+          </p>
+          <div class="hero-actions">
+            <a href="#assistant" class="btn btn-primary" data-nav="assistant">Open SQL Assistant</a>
+            <a href="#dashboard" class="btn btn-secondary" data-nav="dashboard">Explore Live Dashboard</a>
+            <a href="#observability" class="btn btn-ghost" data-nav="observability">View Logs &amp; Evals</a>
+          </div>
+        </div>
+        <div class="hero-stats" id="overview-stats">
+          <div class="stat-tile">
+            <span class="stat-label">Warehouse Engine</span>
+            <strong class="stat-value">DuckDB</strong>
+            <span class="stat-note">Read-only Star Schema</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Tables Indexed</span>
+            <strong class="stat-value" id="stat-table-count">5</strong>
+            <span class="stat-note">Orders, Stores, Products, Customers, Date</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Order Line Items</span>
+            <strong class="stat-value" id="stat-order-lines">—</strong>
+            <span class="stat-note">2023 – 2026 transactional data</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">SQL Guardrails</span>
+            <strong class="stat-value">sqlglot AST</strong>
+            <span class="stat-note">Fail-fast write/DDL blocking</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-header">
+          <div>
+            <h2>How the Pipeline Works</h2>
+            <p class="muted">Every question passes through deterministic validation and read-only execution before an answer is returned.</p>
+          </div>
+        </div>
+        <div class="pipeline-grid">
+          <article class="step-card">
+            <span class="step-num">01</span>
+            <h3>Intent Router &amp; Memory</h3>
+            <p>Classifies requests into <code>data_query</code>, <code>schema_help</code>, or <code>out_of_scope</code> using a 6-turn sliding window per session.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">02</span>
+            <h3>Redis Cache Isolation</h3>
+            <p>Serves repeated standalone queries from Upstash Redis with TTLs (600s data / 3600s schema) while keeping follow-ups routed through agent memory.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">03</span>
+            <h3>AST Guard &amp; Self-Healing</h3>
+            <p>Validates queries via <code>sqlglot</code>, enforces <code>LIMIT 100</code>, blocks mutations immediately, and retries syntax or DuckDB errors up to 2 times.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">04</span>
+            <h3>Observability &amp; Quota</h3>
+            <p>Tracks LLM calls per minute, enforces the daily 200-call cap, logs every run, and streams traces to Langfuse.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-header">
+          <div>
+            <h2>Star Schema Reference</h2>
+            <p class="muted">Live table inventory and row counts read directly from <code>data/ecommerce.duckdb</code>.</p>
+          </div>
+          <span class="muted tiny">Scroll horizontally →</span>
+        </div>
+        <div id="schema-cards" class="schema-grid">
+          <div class="card muted">Loading schema from database…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EXECUTIVE DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view" aria-labelledby="dashboard-title">
+      <div class="page-header">
+        <div>
+          <h1 id="dashboard-title">Executive Sales Dashboard</h1>
+          <p class="muted">Live metrics computed directly from DuckDB across orders, stores, products, customers, and calendar dimensions.</p>
+        </div>
+        <div class="filter-bar">
+          <label class="field-inline">
+            <span>Year</span>
+            <select id="dash-year-filter">
+              <option value="all">All Years</option>
+            </select>
+          </label>
+          <label class="field-inline">
+            <span>Order Status</span>
+            <select id="dash-status-filter">
+              <option value="all">All Statuses</option>
+            </select>
+          </label>
+          <button id="dash-refresh-btn" class="btn btn-secondary" type="button">Refresh</button>
+        </div>
+      </div>
+
+      <div id="dash-kpis" class="kpi-grid">
+        <div class="kpi-card"><span class="kpi-label">Net Revenue</span><strong class="kpi-value">—</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Total Profit</span><strong class="kpi-value">—</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Distinct Orders</span><strong class="kpi-value">—</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Avg Order Value</span><strong class="kpi-value">—</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Total Discounts</span><strong class="kpi-value">—</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Delivered Share</span><strong class="kpi-value">—</strong></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card chart-card chart-wide">
+          <div class="card-head">
+            <h3>Monthly Net Revenue &amp; Order Volume</h3>
+            <span class="muted small">Chronological trend</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-monthly"></canvas></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <h3>Revenue &amp; Profit by Category</h3>
+            <span class="muted small">Product catalog</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-category"></canvas></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <h3>Channel Mix (Physical vs Online Hub)</h3>
+            <span class="muted small">By store type</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-store-type"></canvas></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <h3>Order Status Distribution</h3>
+            <span class="muted small">All statuses for selected year</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-status"></canvas></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <h3>Top Customer States</h3>
+            <span class="muted small">Net revenue by state</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-states"></canvas></div>
+        </div>
+      </div>
+
+      <div class="tables-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3>Top Stores</h3>
+            <span class="muted small">Top 8 by net revenue</span>
+          </div>
+          <div id="table-top-stores" class="table-scroll"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Top Products</h3>
+            <span class="muted small">Top 8 by net revenue &amp; profit</span>
+          </div>
+          <div id="table-top-products" class="table-scroll"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SQL ASSISTANT CHAT VIEW -->
+    <section id="view-assistant" class="view" aria-labelledby="assistant-title">
+      <div class="assistant-layout">
+        <aside class="assistant-sidebar card">
+          <div class="sidebar-section">
+            <h2 id="assistant-title">SQL Assistant</h2>
+            <p class="muted small">Answers stream step-by-step from the LangGraph pipeline. Follow-ups automatically use your 6-turn session memory.</p>
+          </div>
+
+          <div class="sidebar-section session-box">
+            <div class="session-row">
+              <span class="muted small">Session ID</span>
+              <code id="chat-session-id" class="mono-chip">—</code>
+            </div>
+            <div class="session-row">
+              <span class="muted small">Sliding Memory</span>
+              <span id="chat-memory-badge" class="status-pill neutral">0 / 6 turns</span>
+            </div>
+            <div class="session-actions">
+              <button id="btn-inspect-memory" class="btn btn-secondary btn-sm" type="button">Inspect Memory</button>
+              <button id="btn-clear-memory" class="btn btn-secondary btn-sm" type="button">Clear Memory</button>
+              <button id="btn-new-session" class="btn btn-primary btn-sm" type="button">New Session</button>
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <label class="toggle-row">
+              <input type="checkbox" id="chat-use-cache" checked />
+              <span>Use Redis cache for standalone queries</span>
+            </label>
+            <p class="muted tiny">Follow-up queries always bypass cache and route through session memory.</p>
+          </div>
+
+          <div class="sidebar-section">
+            <span class="sidebar-heading">Sample Questions</span>
+            <div class="prompt-list" id="sample-prompts">
+              <button type="button" class="prompt-chip" data-prompt="What is the total net revenue and distinct order count by store type for Delivered orders?">Revenue &amp; orders by store type</button>
+              <button type="button" class="prompt-chip" data-prompt="Show monthly Delivered net revenue in 2026 ordered by month_num.">Monthly Delivered revenue (2026)</button>
+              <button type="button" class="prompt-chip" data-prompt="Which top 5 products in Fitness & Outdoors generated the highest Delivered profit?">Top 5 Fitness &amp; Outdoors profit</button>
+              <button type="button" class="prompt-chip" data-prompt="Now filter that to Physical stores only.">Follow-up: Filter to Physical stores</button>
+              <button type="button" class="prompt-chip" data-prompt="What tables and columns do you have?">Show database schema</button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="chat-panel card">
+          <div id="quota-lock-banner" class="alert-banner hidden" role="alert">
+            <strong>Daily API Limit Reached:</strong> This workspace has reached its daily cap of <span id="lock-limit-num">200</span> LLM calls. New queries are paused until the daily counter resets.
+          </div>
+
+          <div id="chat-messages" class="chat-messages">
+            <div class="empty-chat">
+              <h3>Ready to query your e-commerce warehouse</h3>
+              <p class="muted">Ask a question below or pick a starter prompt on the left. SQL validation, DuckDB tables, and insights stream live.</p>
+            </div>
+          </div>
+
+          <form id="chat-form" class="chat-composer">
+            <textarea
+              id="chat-input"
+              rows="2"
+              placeholder="Ask an analytical question (e.g., Show Delivered net revenue by category in 2025)…"
+              required
+            ></textarea>
+            <div class="composer-footer">
+              <span class="muted tiny">Press <kbd>Enter</kbd> to send, <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</span>
+              <button id="chat-send-btn" type="submit" class="btn btn-primary">Ask Assistant</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. OBSERVABILITY & EVALS VIEW -->
+    <section id="view-observability" class="view" aria-labelledby="obs-title">
+      <div class="page-header">
+        <div>
+          <h1 id="obs-title">System Observability &amp; Evaluations</h1>
+          <p class="muted">Live request logs, API calls per minute (RPM), daily 200-call quota enforcement, and benchmark evaluation reports.</p>
+        </div>
+        <div class="filter-bar">
+          <button id="obs-refresh-btn" class="btn btn-secondary" type="button">Refresh Telemetry</button>
+        </div>
+      </div>
+
+      <div class="card quota-card">
+        <div class="quota-header">
+          <div>
+            <h3>Daily LLM API Quota</h3>
+            <p class="muted small" id="obs-quota-subtitle">Hard restriction activates automatically once the daily limit is hit.</p>
+          </div>
+          <strong class="quota-figure" id="obs-quota-text">0 / 200 calls</strong>
+        </div>
+        <div class="progress-track">
+          <div id="obs-quota-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="obs-kpis" class="kpi-grid">
+        <div class="kpi-card"><span class="kpi-label">LLM Calls / Min</span><strong class="kpi-value" id="obs-rpm-llm">0</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Requests / Min</span><strong class="kpi-value" id="obs-rpm-req">0</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Total Logged Requests</span><strong class="kpi-value" id="obs-total-req">0</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Cache Hit Rate</span><strong class="kpi-value" id="obs-cache-rate">0%</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Avg Latency</span><strong class="kpi-value" id="obs-avg-lat">0.00s</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Fallbacks / Blocked</span><strong class="kpi-value" id="obs-fb-blk">0 / 0</strong></div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-head">
+          <h3>API Calls Per Minute (Last 30 Minutes)</h3>
+          <span class="muted small">LLM calls vs total system requests</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-rpm"></canvas></div>
+      </div>
+
+      <div class="card section-block">
+        <div class="card-head">
+          <div>
+            <h3>Evaluation Benchmark Results</h3>
+            <p class="muted small">Loaded from <code>evals/reports/</code></p>
+          </div>
+          <label class="field-inline">
+            <span>Report</span>
+            <select id="obs-report-select"></select>
+          </label>
+        </div>
+        <div id="obs-eval-summary" class="eval-grid"></div>
+        <div id="obs-eval-categories" class="table-scroll"></div>
+      </div>
+
+      <div class="card section-block">
+        <div class="card-head">
+          <div>
+            <h3>Recent System Logs</h3>
+            <p class="muted small">Includes cache hits, memory follow-ups, guard blocks, and 429 rate-limit blocks</p>
+          </div>
+          <input id="obs-log-filter" type="search" class="search-input" placeholder="Filter logs by question, intent, or status…" />
+        </div>
+        <div id="obs-logs-table" class="table-scroll logs-scroll"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Memory Inspector Modal -->
+  <div id="memory-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="memory-modal-title">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="memory-modal-title">Active Session Memory (6-Turn Window)</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="true">Close</button>
+      </div>
+      <div id="memory-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
