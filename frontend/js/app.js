@@ -26,6 +26,7 @@ function activateView(viewName) {
   document.querySelectorAll(".nav-link").forEach((link) => {
     link.classList.toggle("active", link.dataset.nav === target);
   });
+  window.scrollTo({ top: 0, behavior: "auto" });
 
   if (target === "dashboard" && !dashboardLoaded) {
     dashboardLoaded = true;

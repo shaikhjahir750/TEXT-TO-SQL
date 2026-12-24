@@ -20,9 +20,10 @@ __pycache__/
 *.duckdb.wal
 *.duckdb.tmp
 
-# Evaluation run outputs and reports (timestamped locally)
+# Evaluation run outputs and reports (keep latest baseline report tracked for deployment)
 evals/runs/
-evals/reports/
+evals/reports/*
+!evals/reports/report_20261222_171127_205624.json
 
 # Runtime telemetry logs
 data/telemetry_log.json

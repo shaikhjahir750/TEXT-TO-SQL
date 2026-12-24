@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Northstar Analytics — E-Commerce Text-to-SQL Workbench</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -217,44 +217,59 @@
     <!-- 3. SQL ASSISTANT CHAT VIEW -->
     <section id="view-assistant" class="view" aria-labelledby="assistant-title">
       <div class="assistant-layout">
-        <aside class="assistant-sidebar card">
-          <div class="sidebar-section">
-            <h2 id="assistant-title">SQL Assistant</h2>
-            <p class="muted small">Answers stream step-by-step from the LangGraph pipeline. Follow-ups automatically use your 6-turn session memory.</p>
-          </div>
-
-          <div class="sidebar-section session-box">
-            <div class="session-row">
-              <span class="muted small">Session ID</span>
-              <code id="chat-session-id" class="mono-chip">—</code>
-            </div>
-            <div class="session-row">
-              <span class="muted small">Sliding Memory</span>
-              <span id="chat-memory-badge" class="status-pill neutral">0 / 6 turns</span>
-            </div>
-            <div class="session-actions">
-              <button id="btn-inspect-memory" class="btn btn-secondary btn-sm" type="button">Inspect Memory</button>
-              <button id="btn-clear-memory" class="btn btn-secondary btn-sm" type="button">Clear Memory</button>
-              <button id="btn-new-session" class="btn btn-primary btn-sm" type="button">New Session</button>
+        <aside id="assistant-sidebar" class="assistant-sidebar card">
+          <div class="sidebar-section sidebar-top">
+            <div class="sidebar-title-row">
+              <div>
+                <h2 id="assistant-title">SQL Assistant</h2>
+                <p class="muted small sidebar-desc">Answers stream step-by-step from the LangGraph pipeline. Follow-ups automatically use your 6-turn session memory.</p>
+              </div>
+              <button
+                id="btn-toggle-sidebar"
+                class="btn btn-secondary btn-sm mobile-sidebar-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="assistant-sidebar-drawer"
+              >
+                Session &amp; Prompts
+              </button>
             </div>
           </div>
 
-          <div class="sidebar-section">
-            <label class="toggle-row">
-              <input type="checkbox" id="chat-use-cache" checked />
-              <span>Use Redis cache for standalone queries</span>
-            </label>
-            <p class="muted tiny">Follow-up queries always bypass cache and route through session memory.</p>
-          </div>
+          <div id="assistant-sidebar-drawer" class="sidebar-drawer">
+            <div class="sidebar-section session-box">
+              <div class="session-row">
+                <span class="muted small">Session ID</span>
+                <code id="chat-session-id" class="mono-chip">—</code>
+              </div>
+              <div class="session-row">
+                <span class="muted small">Sliding Memory</span>
+                <span id="chat-memory-badge" class="status-pill neutral">0 / 6 turns</span>
+              </div>
+              <div class="session-actions">
+                <button id="btn-inspect-memory" class="btn btn-secondary btn-sm" type="button">Inspect Memory</button>
+                <button id="btn-clear-memory" class="btn btn-secondary btn-sm" type="button">Clear Memory</button>
+                <button id="btn-new-session" class="btn btn-primary btn-sm" type="button">New Session</button>
+              </div>
+            </div>
 
-          <div class="sidebar-section">
-            <span class="sidebar-heading">Sample Questions</span>
-            <div class="prompt-list" id="sample-prompts">
-              <button type="button" class="prompt-chip" data-prompt="What is the total net revenue and distinct order count by store type for Delivered orders?">Revenue &amp; orders by store type</button>
-              <button type="button" class="prompt-chip" data-prompt="Show monthly Delivered net revenue in 2026 ordered by month_num.">Monthly Delivered revenue (2026)</button>
-              <button type="button" class="prompt-chip" data-prompt="Which top 5 products in Fitness & Outdoors generated the highest Delivered profit?">Top 5 Fitness &amp; Outdoors profit</button>
-              <button type="button" class="prompt-chip" data-prompt="Now filter that to Physical stores only.">Follow-up: Filter to Physical stores</button>
-              <button type="button" class="prompt-chip" data-prompt="What tables and columns do you have?">Show database schema</button>
+            <div class="sidebar-section">
+              <label class="toggle-row">
+                <input type="checkbox" id="chat-use-cache" checked />
+                <span>Use Redis cache for standalone queries</span>
+              </label>
+              <p class="muted tiny">Follow-up queries always bypass cache and route through session memory.</p>
+            </div>
+
+            <div class="sidebar-section">
+              <span class="sidebar-heading">Sample Questions</span>
+              <div class="prompt-list" id="sample-prompts">
+                <button type="button" class="prompt-chip" data-prompt="What is the total net revenue and distinct order count by store type for Delivered orders?">Revenue &amp; orders by store type</button>
+                <button type="button" class="prompt-chip" data-prompt="Show monthly Delivered net revenue in 2026 ordered by month_num.">Monthly Delivered revenue (2026)</button>
+                <button type="button" class="prompt-chip" data-prompt="Which top 5 products in Fitness & Outdoors generated the highest Delivered profit?">Top 5 Fitness &amp; Outdoors profit</button>
+                <button type="button" class="prompt-chip" data-prompt="Now filter that to Physical stores only.">Follow-up: Filter to Physical stores</button>
+                <button type="button" class="prompt-chip" data-prompt="What tables and columns do you have?">Show database schema</button>
+              </div>
             </div>
           </div>
         </aside>
@@ -279,7 +294,7 @@
               required
             ></textarea>
             <div class="composer-footer">
-              <span class="muted tiny">Press <kbd>Enter</kbd> to send, <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</span>
+              <span class="muted tiny composer-hint">Press <kbd>Enter</kbd> to send, <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</span>
               <button id="chat-send-btn" type="submit" class="btn btn-primary">Ask Assistant</button>
             </div>
           </form>

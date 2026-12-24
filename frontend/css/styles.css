@@ -38,6 +38,12 @@ body {
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
 }
 
 code,
@@ -149,6 +155,7 @@ kbd {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .status-pill {
@@ -202,6 +209,7 @@ kbd {
   border-radius: var(--radius);
   padding: 20px;
   box-shadow: var(--shadow);
+  min-width: 0;
 }
 
 .section-block {
@@ -466,8 +474,15 @@ textarea:focus {
   border-radius: 999px;
 }
 
+.hero-copy,
+.hero-stats,
+.step-card,
+.chart-card {
+  min-width: 0;
+}
+
 .schema-card {
-  flex: 0 0 390px;
+  flex: 0 0 min(390px, 84vw);
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
@@ -476,6 +491,7 @@ textarea:focus {
   border-radius: var(--radius);
   padding: 16px;
   box-shadow: var(--shadow);
+  min-width: 0;
 }
 
 .schema-card pre {
@@ -573,11 +589,15 @@ textarea:focus {
 /* Data Tables */
 .table-scroll {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .logs-scroll {
   max-height: 400px;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   scrollbar-width: thin;
@@ -634,6 +654,23 @@ textarea:focus {
 .assistant-sidebar {
   position: sticky;
   top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sidebar-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobile-sidebar-toggle {
+  display: none;
+}
+
+.sidebar-drawer {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -765,6 +802,7 @@ textarea:focus {
   flex-direction: column;
   gap: 8px;
   max-width: 92%;
+  min-width: 0;
 }
 
 .msg-user {
@@ -774,11 +812,15 @@ textarea:focus {
   padding: 11px 15px;
   border-radius: 12px 12px 2px 12px;
   font-size: 14px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .msg-assistant {
   align-self: flex-start;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -810,6 +852,13 @@ textarea:focus {
   font-size: 14px;
   line-height: 1.6;
   white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.msg-sql {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .msg-sql details {
@@ -841,6 +890,9 @@ textarea:focus {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .msg-meta {
@@ -988,6 +1040,8 @@ textarea:focus {
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-size: 13px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 1080px) {
@@ -1003,14 +1057,91 @@ textarea:focus {
   }
   .assistant-sidebar {
     position: static;
+    gap: 12px;
+  }
+  .mobile-sidebar-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .assistant-sidebar:not(.open) .sidebar-top {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .assistant-sidebar:not(.open) .sidebar-drawer {
+    display: none;
+  }
+  .chat-panel {
+    min-height: 500px;
+    max-height: calc(100dvh - 180px);
   }
 }
 
 @media (max-width: 720px) {
   .topbar-inner {
+    padding: 10px 14px;
+    gap: 10px;
     flex-wrap: wrap;
   }
-  .kpi-grid,
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+  .topbar-status {
+    margin-left: auto;
+    gap: 6px;
+  }
+  .status-pill {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+  .nav-links {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-link {
+    flex: 1 0 auto;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .main-shell {
+    padding: 16px 14px 36px;
+  }
+  .hero-card {
+    padding: 18px;
+    gap: 18px;
+  }
+  .card {
+    padding: 16px;
+  }
+  h1 {
+    font-size: 21px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi-card {
+    padding: 12px 13px;
+  }
+  .kpi-value {
+    font-size: 18px;
+  }
   .charts-grid,
   .tables-grid,
   .pipeline-grid {
@@ -1018,5 +1149,107 @@ textarea:focus {
   }
   .chart-wide {
     grid-column: span 1;
+  }
+  .chart-wrap {
+    height: 220px;
+  }
+  .filter-bar {
+    width: 100%;
+  }
+  .field-inline {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .field-inline select {
+    width: 100%;
+    min-width: 0;
+  }
+  #dash-refresh-btn,
+  #obs-refresh-btn {
+    width: 100%;
+    min-height: 40px;
+  }
+  select,
+  .search-input,
+  textarea {
+    font-size: 16px;
+  }
+  .search-input {
+    min-width: 0;
+    width: 100%;
+  }
+  .quota-header {
+    flex-wrap: wrap;
+  }
+  .eval-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .logs-scroll {
+    max-height: 360px;
+  }
+  .sidebar-desc {
+    display: none;
+  }
+  .assistant-sidebar {
+    padding: 12px 14px;
+  }
+  .session-actions .btn {
+    flex: 1 1 auto;
+    min-height: 38px;
+  }
+  .chat-panel {
+    min-height: 420px;
+    height: calc(100dvh - 205px);
+    max-height: calc(100dvh - 170px);
+  }
+  .chat-messages {
+    padding: 14px;
+    gap: 12px;
+  }
+  .msg {
+    max-width: 100%;
+  }
+  .msg-user {
+    max-width: 88%;
+  }
+  .msg-assistant {
+    padding: 12px;
+  }
+  .chat-composer {
+    padding: 10px 12px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .composer-hint {
+    display: none;
+  }
+  .composer-footer {
+    justify-content: stretch;
+  }
+  .composer-footer .btn {
+    width: 100%;
+    min-height: 42px;
+  }
+  .modal-card {
+    width: 94vw;
+    max-height: 85dvh;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-text small {
+    display: none;
+  }
+  .hero-actions .btn {
+    width: 100%;
+    min-height: 42px;
+  }
+  .hero-stats {
+    gap: 8px;
+  }
+  .stat-tile {
+    padding: 11px 12px;
+  }
+  .stat-value {
+    font-size: 16px;
   }
 }

@@ -271,8 +271,27 @@ export function initChat({ onQuotaUpdate } = {}) {
     const btn = e.target.closest(".prompt-chip");
     if (!btn) return;
     input.value = btn.dataset.prompt || "";
+    const sidebar = document.getElementById("assistant-sidebar");
+    const toggleBtn = document.getElementById("btn-toggle-sidebar");
+    if (sidebar && sidebar.classList.contains("open") && window.innerWidth <= 1080) {
+      sidebar.classList.remove("open");
+      if (toggleBtn) {
+        toggleBtn.setAttribute("aria-expanded", "false");
+        toggleBtn.textContent = "Session & Prompts";
+      }
+    }
     input.focus();
   });
+
+  const toggleBtn = document.getElementById("btn-toggle-sidebar");
+  const sidebar = document.getElementById("assistant-sidebar");
+  if (toggleBtn && sidebar) {
+    toggleBtn.addEventListener("click", () => {
+      const isOpen = sidebar.classList.toggle("open");
+      toggleBtn.setAttribute("aria-expanded", String(isOpen));
+      toggleBtn.textContent = isOpen ? "Hide Controls" : "Session & Prompts";
+    });
+  }
 
   document.getElementById("btn-clear-memory").addEventListener("click", async () => {
     await clearSessionMemory(currentThreadId);
@@ -300,6 +319,12 @@ export function initChat({ onQuotaUpdate } = {}) {
 
   document.getElementById("memory-modal").addEventListener("click", (e) => {
     if (e.target.dataset.closeModal === "true") {
+      document.getElementById("memory-modal").classList.add("hidden");
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
       document.getElementById("memory-modal").classList.add("hidden");
     }
   });
