@@ -6,7 +6,7 @@ let reportSelectInitialized = false;
 
 function renderQuota(quota) {
   const used = Number(quota.daily_calls_used || 0);
-  const limit = Number(quota.daily_limit || 200);
+  const limit = Number(quota.daily_limit || 250);
   const pct = Math.min(100, Math.round((used / limit) * 100));
 
   document.getElementById("obs-quota-text").textContent = `${used} / ${limit} LLM calls (${quota.daily_calls_remaining} left)`;

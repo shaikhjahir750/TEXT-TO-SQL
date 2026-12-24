@@ -30,7 +30,7 @@
 
       <div class="topbar-status">
         <span id="health-pill" class="status-pill neutral">Checking system…</span>
-        <span id="quota-pill" class="status-pill neutral" title="Daily LLM API call limit">Quota: — / 200</span>
+        <span id="quota-pill" class="status-pill neutral" title="Daily LLM API call limit">Quota: — / 250</span>
       </div>
     </div>
   </header>
@@ -102,7 +102,7 @@
           <article class="step-card">
             <span class="step-num">04</span>
             <h3>Observability &amp; Quota</h3>
-            <p>Tracks LLM calls per minute, enforces the daily 200-call cap, logs every run, and streams traces to Langfuse.</p>
+            <p>Tracks LLM calls per minute, enforces the daily 250-call cap, logs every run, and streams traces to Langfuse.</p>
           </article>
         </div>
       </div>
@@ -261,7 +261,7 @@
 
         <div class="chat-panel card">
           <div id="quota-lock-banner" class="alert-banner hidden" role="alert">
-            <strong>Daily API Limit Reached:</strong> This workspace has reached its daily cap of <span id="lock-limit-num">200</span> LLM calls. New queries are paused until the daily counter resets.
+            <strong>Daily API Limit Reached:</strong> This workspace has reached its daily cap of <span id="lock-limit-num">250</span> LLM calls. New queries are paused until the daily counter resets.
           </div>
 
           <div id="chat-messages" class="chat-messages">
@@ -292,7 +292,7 @@
       <div class="page-header">
         <div>
           <h1 id="obs-title">System Observability &amp; Evaluations</h1>
-          <p class="muted">Live request logs, API calls per minute (RPM), daily 200-call quota enforcement, and benchmark evaluation reports.</p>
+          <p class="muted">Live request logs, API calls per minute (RPM), daily 250-call quota enforcement, and benchmark evaluation reports.</p>
         </div>
         <div class="filter-bar">
           <button id="obs-refresh-btn" class="btn btn-secondary" type="button">Refresh Telemetry</button>
@@ -305,7 +305,7 @@
             <h3>Daily LLM API Quota</h3>
             <p class="muted small" id="obs-quota-subtitle">Hard restriction activates automatically once the daily limit is hit.</p>
           </div>
-          <strong class="quota-figure" id="obs-quota-text">0 / 200 calls</strong>
+          <strong class="quota-figure" id="obs-quota-text">0 / 250 calls</strong>
         </div>
         <div class="progress-track">
           <div id="obs-quota-bar" class="progress-fill" style="width: 0%"></div>

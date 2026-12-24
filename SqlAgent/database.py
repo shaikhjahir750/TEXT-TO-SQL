@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import duckdb
 import pandas as pd
@@ -7,6 +8,8 @@ import pandas as pd
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 DEFAULT_DB_PATH = DATA_DIR / "ecommerce.duckdb"
+DUCKDB_THREADS = int(os.getenv("DUCKDB_THREADS", "1"))
+DUCKDB_MEMORY_LIMIT = os.getenv("DUCKDB_MEMORY_LIMIT", "128MB")
 
 CLEAN_CSV_FILES: dict[str, str] = {
     "dim_customers": "customers.csv",
@@ -137,6 +140,13 @@ def _resolve_csv_path(filename: str, source_dir: Path | str = DATA_DIR) -> Path:
     )
 
 
+def _configure_connection(conn: duckdb.DuckDBPyConnection) -> duckdb.DuckDBPyConnection:
+    """Applies low-memory single-thread DuckDB limits for constrained containers."""
+    conn.execute(f"SET threads = {DUCKDB_THREADS}")
+    conn.execute(f"SET memory_limit = '{DUCKDB_MEMORY_LIMIT}'")
+    return conn
+
+
 def create_database(
     db_path: Path | str = DEFAULT_DB_PATH,
     source_dir: Path | str = DATA_DIR,
@@ -150,6 +160,7 @@ def create_database(
         target_path.unlink()
 
     with duckdb.connect(str(target_path)) as conn:
+        _configure_connection(conn)
         existing_tables = {row[0] for row in conn.execute("SHOW TABLES").fetchall()}
         expected_tables = set(CLEAN_CSV_FILES.keys())
 
@@ -157,10 +168,10 @@ def create_database(
             conn.execute(DDL_STATEMENTS)
             for table_name, csv_name in CLEAN_CSV_FILES.items():
                 csv_path = _resolve_csv_path(csv_name, source_dir=source_dir)
-                df = pd.read_csv(csv_path)
-                conn.register(f"df_{table_name}", df)
-                conn.execute(f"INSERT INTO {table_name} SELECT * FROM df_{table_name}")
-                conn.unregister(f"df_{table_name}")
+                conn.execute(
+                    f"INSERT INTO {table_name} SELECT * FROM read_csv_auto(?, header=true)",
+                    [str(csv_path)],
+                )
 
     return target_path
 
@@ -173,7 +184,8 @@ def get_connection(
     target_path = Path(db_path)
     if not target_path.exists():
         create_database(db_path=target_path, overwrite=False)
-    return duckdb.connect(str(target_path), read_only=read_only)
+    conn = duckdb.connect(str(target_path), read_only=read_only)
+    return _configure_connection(conn)
 
 
 def preview_tables(db_path: Path | str = DEFAULT_DB_PATH) -> dict[str, pd.DataFrame]:

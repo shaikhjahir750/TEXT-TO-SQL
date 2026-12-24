@@ -12,7 +12,7 @@ An agentic Text-to-SQL assistant built with **LangGraph**, **Groq + Google Gemin
 - **Sliding-Window Memory (`update_memory_node`):** Keeps the last 6 turns in a sliding window (`MemorySaver`) to support multi-step follow-up questions with zero extra summarization latency.
 - **Modular Persistent DuckDB (`SqlAgent/database.py`):** Stores and queries a local `data/ecommerce.duckdb` file in read-only mode.
 - **LLM Observability (`SqlAgent/observability.py`):** Traces LangGraph nodes, LLM calls, session IDs, SQL validation outcomes, and retry scores via Langfuse (auto-disabled cleanly if keys are not set).
-- **FastAPI Backend & Upstash Redis Cache (`api/`):** Exposes `POST /query`, `POST /query/stream` (SSE), `GET /api/dashboard`, `GET /api/observability`, `GET /health`, and session/cache endpoints with TTL caching (`600s` for `data_query`, `3600s` for `schema_help`) and a configurable daily API limit (`DAILY_API_LIMIT=200`).
+- **FastAPI Backend & Upstash Redis Cache (`api/`):** Exposes `POST /query`, `POST /query/stream` (SSE), `GET /api/dashboard`, `GET /api/observability`, `GET /health`, and session/cache endpoints with TTL caching (`600s` for `data_query`, `3600s` for `schema_help`) and a configurable daily API limit (`DAILY_API_LIMIT=250`).
 - **Editorial Web Frontend (`frontend/`):** HTML/CSS/JS workbench with an Overview landing page, DuckDB Executive Dashboard, streaming SQL Assistant (with Clear Memory & New Session), and an Observability page for live logs, RPM, evals, and daily quota enforcement.
 - **Clean Output (`pandas` + Text):** Displays SQL query results as formatted `pandas` tables and extracts clean Markdown text from LLM responses.
 
@@ -29,7 +29,7 @@ TEXT-TO-SQL/
 │   ├── __init__.py      # API package marker
 │   ├── cache.py         # Upstash Redis REST cache client with schema fingerprint & TTLs
 │   ├── dashboard.py     # DuckDB KPI & chart aggregations for the Executive Dashboard
-│   ├── telemetry.py     # Persistent request logs, RPM tracker, eval reader, and daily 200-call limit
+│   ├── telemetry.py     # Persistent request logs, RPM tracker, eval reader, and daily 250-call limit
 │   ├── schemas.py       # FastAPI Pydantic request/response models
 │   └── main.py          # FastAPI app, SSE streaming (/query/stream), and frontend static serving
 ├── frontend/
@@ -90,7 +90,7 @@ TEXT-TO-SQL/
    UPSTASH_REDIS_REST_TOKEN=...
    REDIS_DATA_QUERY_TTL_SECONDS=600
    REDIS_SCHEMA_HELP_TTL_SECONDS=3600
-   DAILY_API_LIMIT=200
+   DAILY_API_LIMIT=250
    ```
 
 4. **Create and preview the local DuckDB database:**

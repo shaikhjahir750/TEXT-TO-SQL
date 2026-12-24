@@ -1,6 +1,8 @@
+from collections import OrderedDict
 from contextvars import ContextVar
 import os
 import sys
+import threading
 import time
 import uuid
 import warnings
@@ -86,6 +88,7 @@ class AgentState(TypedDict):
 
 
 MEMORY_WINDOW_SIZE = 6
+MAX_MEMORY_THREADS = int(os.getenv("MAX_MEMORY_THREADS", "100"))
 SMALL_SCHEMA_THRESHOLD = 6
 MAX_RETRIES = 2
 SchemaModelT = TypeVar("SchemaModelT", bound=BaseModel)
@@ -557,6 +560,33 @@ def route_after_execution(state: AgentState) -> str:
     return "synthesize_node"
 
 
+class BoundedMemorySaver(MemorySaver):
+    """In-memory checkpointer that caps active thread_ids with LRU eviction to avoid RAM growth."""
+
+    def __init__(self, max_threads: int = MAX_MEMORY_THREADS) -> None:
+        super().__init__()
+        self.max_threads = max_threads
+        self._thread_order: OrderedDict[str, None] = OrderedDict()
+        self._evict_lock = threading.Lock()
+
+    def put(self, config, checkpoint, metadata, new_versions):
+        result = super().put(config, checkpoint, metadata, new_versions)
+        thread_id = (config.get("configurable") or {}).get("thread_id")
+        if thread_id:
+            with self._evict_lock:
+                self._thread_order.pop(thread_id, None)
+                self._thread_order[thread_id] = None
+                while len(self._thread_order) > self.max_threads:
+                    oldest_id, _ = self._thread_order.popitem(last=False)
+                    super().delete_thread(oldest_id)
+        return result
+
+    def delete_thread(self, thread_id: str) -> None:
+        with self._evict_lock:
+            self._thread_order.pop(thread_id, None)
+        super().delete_thread(thread_id)
+
+
 def build_text_to_sql_graph():
     """
     Connects the nodes and edges both conditional and non conditional edges into StateGraph.
@@ -611,7 +641,7 @@ def build_text_to_sql_graph():
     workflow.add_edge("synthesize_node", "update_memory_node")
     workflow.add_edge("update_memory_node", END)
 
-    return workflow.compile(checkpointer=MemorySaver())
+    return workflow.compile(checkpointer=BoundedMemorySaver())
 
 def _determine_guard_passed(result: dict[str, Any]) -> Optional[bool]:
     """Determines whether sql_guard_node passed (True), blocked/failed (False), or was not reached (None)."""

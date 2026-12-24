@@ -13,7 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 DEFAULT_TELEMETRY_PATH = DATA_DIR / "telemetry_log.json"
 DEFAULT_REPORTS_DIR = PROJECT_ROOT / "evals" / "reports"
-DAILY_API_LIMIT = int(os.getenv("DAILY_API_LIMIT", "200"))
+DAILY_API_LIMIT = int(os.getenv("DAILY_API_LIMIT", "250"))
 MAX_STORED_LOGS = 500
 
 

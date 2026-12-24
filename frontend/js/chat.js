@@ -27,7 +27,7 @@ export function updateQuotaLockState(quota) {
   const sendBtn = document.getElementById("chat-send-btn");
   const input = document.getElementById("chat-input");
 
-  if (limitNum) limitNum.textContent = String(quota.daily_limit ?? 200);
+  if (limitNum) limitNum.textContent = String(quota.daily_limit ?? 250);
   if (quotaReached) {
     banner.classList.remove("hidden");
     sendBtn.disabled = true;

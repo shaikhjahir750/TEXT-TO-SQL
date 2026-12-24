@@ -15,8 +15,7 @@ duckdb
 sqlglot
 pandas
 
-# Optional: API or Web UI (keep what you use)
+# Web API & HTTP Cache Client (HTML/CSS/JS frontend is served by FastAPI)
 fastapi
 uvicorn
 httpx
-streamlit

@@ -10,7 +10,7 @@ function syncQuotaPill(quota) {
   if (!quota) return;
   const pill = document.getElementById("quota-pill");
   const used = Number(quota.daily_calls_used || 0);
-  const limit = Number(quota.daily_limit || 200);
+  const limit = Number(quota.daily_limit || 250);
   pill.textContent = `Quota: ${used} / ${limit}`;
   pill.className = `status-pill ${
     quota.limit_reached ? "danger" : used >= limit * 0.75 ? "warn" : "ok"
